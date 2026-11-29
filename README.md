@@ -71,7 +71,7 @@ Este repositório centraliza o desenvolvimento do site Minidot e a evolução de
 
 ## Fundadora
 
-Alanne Dias — fundadora da Minidot, designer de moda por formação e mercadóloga. Sua atuação reúne design, estratégia de marca e desenvolvimento de experiências digitais. A Minidot nasce em Campina Grande, Paraíba, com atuação online e visão de expansão.
+Alanne Dias — fundadora da Minidot, com atuação em marketing e design gráfico. Sua atuação reúne estratégia de marca, comunicação visual e desenvolvimento de experiências digitais. A Minidot nasce em Campina Grande, Paraíba, com atuação online e visão de expansão.
 
 ---
 
