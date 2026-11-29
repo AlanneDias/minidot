@@ -34,13 +34,32 @@ Nossa visão é combinar experiências personalizadas com uma infraestrutura tec
 4. Launch — implementar e validar.
 5. Evolve — acompanhar e aprimorar.
 
+## Minidot Friends
+
+Programa piloto de indicações: três novos clientes pagantes, após validação das condições do programa, dão direito a um Minidot Basic gratuito. A página já dispõe de cadastro, autenticação, código exclusivo e painel individual integrado ao Supabase. A aprovação de participantes e a validação financeira permanecem manuais.
+
+[Conheça o Friends](https://minidot.me/friends/)
+
+## Minidot Core
+
+Infraestrutura tecnológica em evolução, com banco PostgreSQL, autenticação e controle de acesso via Supabase. O Friends é seu primeiro módulo funcional. O painel administrativo e a integração de pagamentos estão previstos, mas ainda não disponíveis.
+
+## Identidade e assinatura digital
+
+A Dot, bolinha amarelo-lima da Minidot, representa um ponto de conexão na internet. A proposta é utilizá-la como assinatura digital discreta nos rodapés dos projetos, mediante autorização dos clientes, com link para a Minidot. O crédito autoral de Alanne Dias permanece associado aos projetos de sua autoria.
+
+Paleta: lilás `#C4B5FD`, amarelo-lima `#F9F86D`, roxo profundo `#242033` e off-white `#F8F7F4`. Tipografia: Fredoka e Manrope. O logotipo oficial deve ser preservado.
+
 ## Roadmap
 
 - [x] Identidade visual e site institucional.
 - [x] Definição inicial dos planos.
 - [ ] Validação comercial e documentação de cases.
 - [ ] Desenvolvimento de módulos reutilizáveis.
+- [x] Primeira infraestrutura do Minidot Core e painel individual Friends.
 - [ ] Minidot Core: gestão centralizada de clientes e soluções.
+- [ ] Painel administrativo Friends e integração de pagamentos (etapa suspensa).
+- [ ] Aplicação da assinatura digital nos projetos autorizados.
 - [ ] Painel de clientes e validação de serviços recorrentes.
 - [ ] Automação de implantação e suporte.
 
@@ -52,7 +71,7 @@ Este repositório centraliza o desenvolvimento do site Minidot e a evolução de
 
 ## Fundadora
 
-Alanne Dias — Brand & Web Designer, criadora da Minidot.
+Alanne Dias — fundadora da Minidot, designer de moda por formação e mercadóloga. Sua atuação reúne design, estratégia de marca e desenvolvimento de experiências digitais. A Minidot nasce em Campina Grande, Paraíba, com atuação online e visão de expansão.
 
 ---
 
