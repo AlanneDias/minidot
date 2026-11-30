@@ -29,6 +29,7 @@ require __DIR__ . '/lib/auth.php';
 require __DIR__ . '/lib/authz.php';
 require __DIR__ . '/lib/metrics.php';
 require __DIR__ . '/lib/mail.php';
+require __DIR__ . '/lib/pagamentos.php';
 require __DIR__ . '/lib/admin.php';
 
 set_exception_handler(function (Throwable $e): void {
@@ -51,6 +52,14 @@ $route  = $method . ' ' . $path;
  */
 if ($path === '/track') {
     cors_public();
+} elseif ($path === '/webhooks/mercadopago') {
+    /*
+     * Webhook de pagamento. Quem chama e o servidor do Mercado Pago, de um
+     * IP qualquer, sem cookie e sem Origin -- exigir mesma origem aqui
+     * recusaria toda notificacao. A protecao e a assinatura HMAC, conferida
+     * ANTES de tocar em qualquer dado do payload.
+     */
+    header('Content-Type: application/json; charset=utf-8');
 } else {
     cors();
     require_same_origin();
@@ -282,6 +291,50 @@ switch ($route) {
             fail(403, 'forbidden', 'acesso negado');
         }
         respond(200, site_metrics($siteId, query('from'), query('to')));
+    }
+
+    /*
+     * Notificacao de pagamento do Mercado Pago.
+     *
+     * Responde 200 mesmo quando nao reconhece o payload: um retry eterno
+     * para algo que nunca vamos processar nao ajuda ninguem. O que importa
+     * fica registrado em payment_events, com o resultado da assinatura.
+     */
+    case 'POST /webhooks/mercadopago': {
+        $bruto = file_get_contents('php://input') ?: '';
+        $ok    = mp_assinatura_valida($bruto);
+        $dados = json_decode($bruto, true);
+
+        [$paymentId, $msg] = mp_processar_webhook(is_array($dados) ? $dados : [], $ok, $bruto);
+
+        if (!$ok) {
+            // 401 para assinatura invalida: diz ao Mercado Pago que a chave
+            // esta errada, em vez de fingir que foi processado.
+            respond(401, ['recebido' => false, 'erro' => 'assinatura invalida']);
+        }
+        respond(200, ['recebido' => true, 'payment_id' => $paymentId, 'resultado' => $msg]);
+    }
+
+    /* Faturas do proprio cliente, para /painel/. Escopo de cliente: so os
+       sites vinculados em client_members. */
+    case 'GET /invoices': {
+        $user = require_user();
+
+        $st = db()->prepare(
+            'SELECT p.token, p.descricao, p.amount, p.moeda, p.status,
+                    p.payment_method, p.periodo_ini, p.periodo_fim, p.vencimento,
+                    p.init_point, p.paid_at, p.created_at,
+                    s.name AS site
+               FROM payments p
+               JOIN sites s          ON s.id = p.site_id
+               JOIN client_members m ON m.client_id = s.client_id
+              WHERE m.user_id = ?
+              ORDER BY p.created_at DESC
+              LIMIT 50'
+        );
+        $st->execute([$user['id']]);
+
+        respond(200, ['faturas' => $st->fetchAll()]);
     }
 
     // /admin/* e tratado em lib/admin.php, interceptado acima.

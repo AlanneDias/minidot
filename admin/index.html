@@ -8,6 +8,19 @@
 <meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>
+/* Tema aplicado ANTES do CSS, de proposito. Carregado depois, o navegador
+   pintaria a tela clara e so entao trocaria para escura -- o "flash branco"
+   que incomoda justamente quem escolheu o escuro.
+   Sem escolha salva, nada e marcado e o CSS segue prefers-color-scheme. */
+(function(){
+  try{
+    var salvo=localStorage.getItem('tema'),raiz=document.documentElement;
+    if(salvo==='escuro'){raiz.classList.add('tema-escuro','dark')}
+    else if(salvo==='claro'){raiz.classList.add('tema-claro')}
+  }catch(e){/* modo privado: segue a preferencia do sistema */}
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
@@ -40,6 +53,19 @@
     <a class="logo" href="/#inicio" aria-label="Minidot início">minid<span class="logo-o">o<b aria-hidden="true"></b></span>t<small>Admin</small></a>
     <nav>
       <a class="btn ghost small" href="/painel/">Painel do cliente</a>
+      <button class="tema" type="button" id="tema"
+              aria-label="Alternar tema claro ou escuro" title="Alternar tema">
+        <svg class="sol" width="20" height="20" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+        </svg>
+        <svg class="lua" width="20" height="20" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+             stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+        </svg>
+      </button>
       <!-- Identidade e papel sempre visiveis: duas pessoas administram, e
            agir na conta errada e erro facil de cometer. -->
       <span class="who admin" id="who" hidden></span>
@@ -117,6 +143,7 @@ const T={
     ['users','Usuários'],
     ['traffic','Tráfego'],
     ['reports','Relatórios'],
+    ['payments','Pagamentos'],
     ['access','Acessos'],
     ['audit','Auditoria'],
     ['mail','E-mail'],
@@ -127,6 +154,10 @@ const T={
   status:{pending:'Em implantação',active:'Ativo',suspended:'Suspenso',canceled:'Cancelado'},
   plan:{basic:'Basic',flow:'Flow',own:'Own'},
   billing:{mensal:'Mensal',anual:'Anual',avulso:'Avulso'},
+  pagamento:{pending:'Aguardando',processing:'Em processamento',paid:'Pago',
+             failed:'Recusado',refunded:'Devolvido',cancelled:'Cancelado'},
+  metodo:{pix:'PIX',credit_card:'Cartão de crédito',debit_card:'Cartão de débito',
+          bolbradesco:'Boleto',ticket:'Boleto',account_money:'Saldo Mercado Pago'},
   resultado:{sucesso:'Sucesso',senha_incorreta:'Senha incorreta',
              nao_confirmado:'E-mail não confirmado',inexistente:'Conta inexistente'},
   acao:{
@@ -144,6 +175,12 @@ const T={
     'email.teste_falhou':'Teste de e-mail falhou',
     'catalogo.ligou_plano':'Ligou plano','catalogo.desligou_plano':'Desligou plano',
     'suporte.salvou_configuracao':'Salvou suporte',
+    'pagamentos.salvou_configuracao':'Salvou pagamentos',
+    'pagamentos.teste_ok':'Testou conexão do Mercado Pago',
+    'pagamentos.teste_falhou':'Teste do Mercado Pago falhou',
+    'pagamentos.criou_cobranca':'Criou cobrança',
+    'pagamentos.confirmou':'Pagamento confirmado',
+    'pagamentos.cancelou':'Cancelou cobrança',
   },
   country:{BR:'Brasil',PT:'Portugal',US:'Estados Unidos',AR:'Argentina',ES:'Espanha',
            FR:'França',IT:'Itália',DE:'Alemanha',GB:'Reino Unido',CA:'Canadá',
@@ -154,6 +191,7 @@ const T={
 const $=id=>document.getElementById(id);
 const fmt=new Intl.NumberFormat('pt-BR');
 const pct=new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:1});
+const brl=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
 let area='dashboard', busy=false, session=null;
 /* Site aberto na area de Trafego; null = visao de todos os sites. */
 const state={site:null};
@@ -955,6 +993,203 @@ render.backup=async()=>{
   };
 };
 
+render.payments=async()=>{
+  const [cfg,lista,cli]=await Promise.all([
+    api('/admin/payments'),
+    api('/admin/payments/list?limit=100'),
+    api('/admin/clients'),
+  ]);
+  const c=cfg.config, pr=cfg.precos, r30=cfg.ultimos_30||{};
+  const sites=(cli.sites||[]).slice().sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+
+  const selo=cfg.configurado
+    ? (cfg.modo==='producao'
+        ? pill('active','Produção — cobra de verdade')
+        : (cfg.modo==='teste' ? pill('pending','Modo de teste')
+                              : pill('pending','Token em formato desconhecido')))
+    : pill('canceled','Não configurado');
+
+  $('title').textContent='Pagamentos';
+  $('subtitle').textContent=cfg.configurado
+    ? 'Conta conectada em modo '+cfg.modo+'.'
+    : 'Cole as credenciais do Mercado Pago para começar a cobrar.';
+
+  const preco=(plano,per)=>`<label>${esc(lbl('billing',per))}
+    <input type="number" step="0.01" min="0" name="${esc(plano)}_${esc(per)}"
+           value="${esc(pr[plano]&&pr[plano][per]!=null?pr[plano][per]:0)}"></label>`;
+
+  $('view').innerHTML=`
+    <div class="grid kpis">
+      ${kpi('Recebido em 30 dias',brl.format(+r30.liquido||0),'líquido, já sem as taxas')}
+      ${kpi('Bruto em 30 dias',brl.format(+r30.bruto||0))}
+      ${kpi('Taxas em 30 dias',brl.format(+r30.taxas||0))}
+      ${kpi('Pagamentos confirmados',+r30.n||0,'últimos 30 dias')}
+    </div>
+
+    <section class="card" style="margin-top:14px">
+      <h3>Conexão <small>${cfg.configurado?esc(cfg.modo):'nenhuma conta'}</small></h3>
+      <p style="margin-bottom:12px">${selo}</p>
+      <form id="formPag" class="stack">
+        <div class="form-grid">
+          <label>Access token
+            <input name="access_token" type="password" autocomplete="off"
+                   placeholder="${c['mail.password']?'':''}APP_USR-… ou TEST-…">
+            <span>${c['pagamentos.mercadopago.access_token']
+              ? 'já salvo — deixe em branco para manter'
+              : 'não definido'}</span></label>
+          <label>Public key
+            <input name="public_key" value="${esc(c['pagamentos.mercadopago.public_key']||'')}"
+                   placeholder="APP_USR-… (opcional)"></label>
+          <label>Chave secreta do webhook
+            <input name="webhook_secret" type="password" autocomplete="off">
+            <span>${c['pagamentos.mercadopago.webhook_secret']
+              ? 'já salva — deixe em branco para manter'
+              : 'não definida — sem ela toda notificação é recusada'}</span></label>
+        </div>
+        <p class="hint">${esc(cfg.aviso)}</p>
+        <div class="actions">
+          <button class="btn lime" type="submit">Salvar credenciais</button>
+          <button class="btn ghost" type="button" id="testarPag">Testar conexão</button>
+        </div>
+      </form>
+
+      <h3 style="margin-top:20px">URL de webhook</h3>
+      <p class="hint">Cadastre no Mercado Pago em <b>Suas integrações › Webhooks</b>,
+        assinando o evento <b>Pagamentos</b>. Ele gera a chave secreta do campo acima.</p>
+      <pre class="code" id="urlWebhook">${esc(cfg.webhook_url)}</pre>
+      <div class="actions">
+        <button class="btn ghost small" type="button" id="copiarWebhook">Copiar URL</button>
+      </div>
+      ${cfg.eventos_com_erro
+        ? `<p class="hint warnline" style="margin-top:12px">${cfg.eventos_com_erro}
+             notificação(ões) chegaram e não puderam ser processadas — veja Auditoria.</p>`
+        : ''}
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <h3>Preços por plano <small>em reais</small></h3>
+      <form id="formPrecos" class="stack">
+        ${['basic','flow','own'].map(plano=>`
+          <div class="subcard">
+            <b>${esc(lbl('plan',plano))}</b>
+            <div class="form-grid" style="margin-top:10px">
+              ${['mensal','anual','avulso'].map(per=>preco(plano,per)).join('')}
+            </div>
+          </div>`).join('')}
+        <p class="hint">Preço zero impede criar cobrança daquele plano — a tela pede
+          o valor na hora. “Avulso” é pagamento único e não avança a renovação.</p>
+        <div class="actions"><button class="btn lime" type="submit">Salvar preços</button></div>
+      </form>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <h3>Nova cobrança</h3>
+      ${cfg.configurado?`
+      <form id="formCobrar" class="stack">
+        <div class="form-grid">
+          <label>Site<select name="site_id" required>
+            <option value="">Escolha…</option>
+            ${sites.map(x=>`<option value="${esc(x.id)}">${esc((x.client?x.client+' · ':'')+x.name)}
+              — ${esc(lbl('plan',x.plan))}/${esc(lbl('billing',x.billing||'avulso'))}</option>`).join('')}
+          </select></label>
+          <label>Valor<input type="number" step="0.01" min="0" name="valor"
+            placeholder="deixe vazio para usar o preço do plano"></label>
+          <label>Vencimento<input type="date" name="vencimento"></label>
+        </div>
+        <div class="actions"><button class="btn lime" type="submit">Gerar link de pagamento</button></div>
+      </form>`
+      :'<p class="empty-note">Configure a conexão antes de cobrar.</p>'}
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <h3>Extrato <small>${lista.total} cobrança(s)</small></h3>
+      ${tabela(['Quando','.Cliente','.Site','.Descrição','#Valor','#Taxa','#Líquido',
+                'Situação','Meio','Período','Ações'],
+        lista.pagamentos.map(x=>`<tr>
+          <td><small>${esc(dt(x.created_at))}</small></td>
+          <td class="wrap">${esc(x.cliente)}</td>
+          <td class="wrap">${esc(x.site)}</td>
+          <td class="wrap"><small>${esc(x.descricao)}</small></td>
+          <td class="num">${brl.format(+x.amount||0)}</td>
+          <td class="num">${+x.fee?brl.format(+x.fee):'—'}</td>
+          <td class="num">${+x.net_amount?brl.format(+x.net_amount):'—'}</td>
+          <td>${pill(x.status,lbl('pagamento',x.status))}</td>
+          <td><small>${esc(x.payment_method?lbl('metodo',x.payment_method):'—')}</small></td>
+          <td><small>${x.periodo_fim?esc(br(x.periodo_ini))+' a '+esc(br(x.periodo_fim)):'único'}</small></td>
+          <td><div class="actions">
+            ${x.init_point&&x.status!=='paid'
+              ? `<a class="btn ghost small" href="${esc(x.init_point)}" target="_blank"
+                   rel="noopener noreferrer">Abrir</a>`:''}
+            ${x.status==='pending'||x.status==='processing'
+              ? `<button class="btn ghost small" type="button" data-cancelar="${esc(x.id)}">Cancelar</button>`:''}
+          </div></td></tr>`),
+        'Nenhuma cobrança registrada.')}
+    </section>`;
+
+  $('formPag').onsubmit=e=>{
+    e.preventDefault();
+    const f=new FormData(e.target);
+    run(async()=>{
+      await api('/admin/payments',{method:'PUT',body:{
+        access_token:f.get('access_token'),
+        public_key:f.get('public_key'),
+        webhook_secret:f.get('webhook_secret'),
+      }});
+      await render.payments();
+    },'Credenciais salvas.');
+  };
+
+  $('testarPag').onclick=()=>run(async()=>{
+    const r=await api('/admin/payments/test',{method:'POST'});
+    const co=r.conta||{};
+    say('Conectado como '+(co.nickname||co.email||co.id)+' — modo '+r.modo+'.');
+  });
+
+  $('copiarWebhook').onclick=async()=>{
+    try{await navigator.clipboard.writeText($('urlWebhook').textContent);say('URL copiada.')}
+    catch(e){say('Selecione e copie manualmente.',true)}
+  };
+
+  $('formPrecos').onsubmit=e=>{
+    e.preventDefault();
+    const f=new FormData(e.target), precos={};
+    ['basic','flow','own'].forEach(pl=>{
+      precos[pl]={};
+      ['mensal','anual','avulso'].forEach(pe=>{precos[pl][pe]=+f.get(pl+'_'+pe)||0});
+    });
+    run(async()=>{
+      await api('/admin/payments',{method:'PUT',body:{precos}});
+      await render.payments();
+    },'Preços salvos.');
+  };
+
+  const fc=$('formCobrar');
+  if(fc)fc.onsubmit=e=>{
+    e.preventDefault();
+    const f=new FormData(e.target);
+    if(!f.get('site_id'))return say('Escolha o site.',true);
+    run(async()=>{
+      const r=await api('/admin/payments/charge',{body:{
+        site_id:f.get('site_id'),
+        valor:f.get('valor')?+f.get('valor'):null,
+        vencimento:f.get('vencimento')||null,
+      }});
+      await render.payments();
+      const co=r.cobranca;
+      say('Cobrança de '+brl.format(co.valor)+' criada'
+        +(co.modo==='teste'?' (modo de teste)':'')+'. Link no extrato.');
+    });
+  };
+
+  $('view').querySelectorAll('[data-cancelar]').forEach(b=>b.onclick=()=>{
+    if(!confirmar('Cancelar esta cobrança? O link de pagamento para de valer.'))return;
+    run(async()=>{
+      await api('/admin/payments/'+encodeURIComponent(b.dataset.cancelar)+'/cancel',{method:'POST'});
+      await render.payments();
+    },'Cobrança cancelada.');
+  });
+};
+
 /* ============================ shell ============================ */
 
 function navegar(a){
@@ -1046,6 +1281,19 @@ $('authForm').onsubmit=e=>{
     await api('/auth/login',{body:{email:f.get('email'),password:f.get('password')}});
     await boot();
   });
+};
+/* A escolha de tema vive no localStorage, nao no banco: e preferencia do
+   APARELHO, nao da conta. A mesma pessoa pode querer escuro no notebook a
+   noite e claro no monitor de dia. */
+$('tema').onclick=()=>{
+  const raiz=document.documentElement;
+  const escuro=raiz.classList.contains('tema-escuro')
+    ||(!raiz.classList.contains('tema-claro')
+       &&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  raiz.classList.toggle('tema-escuro',!escuro);
+  raiz.classList.toggle('dark',!escuro);
+  raiz.classList.toggle('tema-claro',escuro);
+  try{localStorage.setItem('tema',escuro?'claro':'escuro')}catch(e){}
 };
 $('logout').onclick=()=>run(async()=>{
   await api('/auth/logout',{method:'POST'});

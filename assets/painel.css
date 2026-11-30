@@ -1,32 +1,39 @@
 /* Minidot — sistema visual de /painel/ (cliente) e /admin/ (ferramenta).
  *
- * Reproduz a linguagem visual do euconvido: Laravel Breeze sobre Tailwind 3,
- * paleta cinza padrao com violet-600 nos botoes, fonte Figtree, cantos
- * rounded-lg, sombra leve e modo escuro.
+ * Reproduz a linguagem do euconvido: Laravel Breeze sobre Tailwind 3, paleta
+ * cinza padrao com violet-600 nos botoes, fonte Figtree, cantos rounded-lg,
+ * sombra leve e tema claro/escuro alternavel.
  *
- * Por que CSS proprio e nao Tailwind: o minidot e um site estatico, sem
- * npm nem build. Trazer o Tailwind exigiria pipeline de compilacao, e o
- * CSS compilado do euconvido (88 KB) vem purgado para as classes que
- * AQUELAS telas usam -- faltaria metade do que estas precisam.
+ * Por que CSS proprio e nao Tailwind: o minidot e estatico, sem npm nem
+ * build. Trazer o Tailwind exigiria pipeline de compilacao, e o CSS
+ * compilado do euconvido (88 KB) vem purgado para as classes DAQUELAS telas
+ * -- faltaria metade do que estas usam. Os tokens sao os valores exatos do
+ * Tailwind 3.
  *
- * Os tokens abaixo sao os valores exatos do Tailwind 3. Trocar a
- * identidade e editar :root, nao cacar valor pelo arquivo.
+ * COMO O TEMA FUNCIONA
+ * Todo valor que muda entre claro e escuro e uma variavel. Por isso o modo
+ * escuro cabe em UM bloco de variaveis (secao "tema escuro" la embaixo), em
+ * vez de espalhar `@media` por cada componente. Mexer numa cor e mexer em
+ * dois lugares, nao em dez.
  */
 
 :root{
-  /* Tailwind gray */
+  /* --- paleta Tailwind 3 (nao usar direto nos componentes) --- */
   --g50:#f9fafb;  --g100:#f3f4f6; --g200:#e5e7eb; --g300:#d1d5db;
   --g400:#9ca3af; --g500:#6b7280; --g600:#4b5563; --g700:#374151;
   --g800:#1f2937; --g900:#111827;
-  /* violet (botao primario do Breeze) */
   --v500:#8b5cf6; --v600:#7c3aed; --v700:#6d28d9;
-  /* estados */
-  --green50:#f0fdf4; --green100:#dcfce7; --green800:#166534;
-  --red50:#fef2f2;   --red100:#fee2e2;   --red800:#991b1b;
-  --yel50:#fefce8;   --yel100:#fef9c3;   --yel800:#854d0e;
-  --blue50:#eff6ff;  --blue100:#dbeafe;  --blue900:#1e3a8a;
+  --green100:#dcfce7; --green800:#166534;
+  --red100:#fee2e2;   --red800:#991b1b;
+  --yel100:#fef9c3;   --yel800:#854d0e;
 
-  /* papeis semanticos */
+  /* --- tokens de forma --- */
+  --r-md:.375rem; --r-lg:.5rem; --r-full:9999px;
+  --sh-sm:0 1px 2px 0 rgb(0 0 0/.05);
+  --sh:0 1px 3px 0 rgb(0 0 0/.1),0 1px 2px -1px rgb(0 0 0/.1);
+  --sh-md:0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.1);
+
+  /* --- papeis semanticos: SAO ESTES que os componentes usam --- */
   --bg:var(--g100);
   --surface:#fff;
   --surface-2:var(--g50);
@@ -36,43 +43,39 @@
   --line:var(--g200);
   --line-strong:var(--g300);
   --accent:var(--v600);
+  --accent-hover:var(--v700);
   --good:var(--green800);
   --bad:var(--red800);
   --warn:var(--yel800);
 
-  /* tokens do Tailwind */
-  --r-md:.375rem;
-  --r-lg:.5rem;
-  --r-full:9999px;
-  --sh-sm:0 1px 2px 0 rgb(0 0 0/.05);
-  --sh:0 1px 3px 0 rgb(0 0 0/.1),0 1px 2px -1px rgb(0 0 0/.1);
-  --sh-md:0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.1);
-  /* compatibilidade: o raio antigo era 22px, usado por .card e .auth */
-  --r:var(--r-lg);
-  --white:var(--surface);
-  --paper:var(--bg);
-  --lilac:var(--v500);
-  --lilac-soft:var(--g200);
-  --violet:var(--v600);
-}
+  --input-bg:var(--surface);
+  --input-border:var(--line-strong);
+  --label-fg:var(--g700);
+  --ghost-fg:var(--g700);
+  --ghost-border:var(--line-strong);
+  --ghost-hover:var(--g50);
 
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:var(--g900);
-    --surface:var(--g800);
-    --surface-2:var(--g900);
-    --ink:var(--g100);
-    --ink-2:var(--g300);
-    --mute:var(--g400);
-    --line:var(--g700);
-    --line-strong:var(--g600);
-    --accent:var(--v500);
-    --good:#86efac; --bad:#fca5a5; --warn:#fde047;
-    --lilac:var(--v500);
-    --lilac-soft:var(--g700);
-    --white:var(--g800);
-    --paper:var(--g900);
-  }
+  --chip-bg:var(--g100);
+  --chip-fg:var(--g700);
+  --chip-hover:var(--g200);
+  --chip-on-bg:var(--g800);
+  --chip-on-fg:#fff;
+
+  --who-bg:var(--g100);      --who-fg:var(--g700);
+  --who-admin-bg:var(--red100); --who-admin-fg:var(--red800);
+
+  --pill-bg:var(--g100);      --pill-fg:var(--g700);
+  --pill-ok-bg:var(--green100);  --pill-ok-fg:var(--green800);
+  --pill-warn-bg:var(--yel100);  --pill-warn-fg:var(--yel800);
+  --pill-bad-bg:var(--red100);   --pill-bad-fg:var(--red800);
+
+  --track:var(--g200);
+  --dark-panel:var(--g800);  /* faixa escura do plano, igual nos dois temas */
+  --tip-bg:var(--g900);
+
+  /* compatibilidade com nomes antigos usados no HTML */
+  --r:var(--r-lg); --white:var(--surface); --paper:var(--bg);
+  --lilac:var(--accent); --lilac-soft:var(--track); --violet:var(--accent);
 }
 
 /* ------------------------------------------------------------------ base */
@@ -92,21 +95,17 @@ h3{font-size:.875rem;font-weight:500}
 code{font:500 .8125rem/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;
   background:var(--surface-2);border:1px solid var(--line);
   border-radius:var(--r-md);padding:1px 5px}
-
-/* Conteudo so para leitor de tela. */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;
   clip:rect(0 0 0 0);white-space:nowrap}
-
 :where(input,select,textarea,button,a,[tabindex]):focus-visible{
   outline:2px solid var(--accent);outline-offset:2px;
 }
 
 /* ----------------------------------------------------- cabecalho e marca */
 
-/* No euconvido a barra e branca com sombra sobre fundo cinza-100. */
 .top{background:var(--surface);box-shadow:var(--sh)}
 header{
-  max-width:80rem;margin:auto;padding:1rem 1rem;
+  max-width:80rem;margin:auto;padding:1rem;
   display:flex;align-items:center;justify-content:space-between;gap:1rem;
   flex-wrap:wrap;
 }
@@ -117,7 +116,7 @@ header{
 .logo-o{position:relative;display:inline-block}
 .logo .logo-o b{
   position:absolute;inset:auto 0 .18em 0;margin:auto;width:.3em;height:.3em;
-  background:var(--accent);border-radius:var(--r-full);left:0;right:0;
+  background:var(--accent);border-radius:var(--r-full);
 }
 .logo small{
   margin-left:.5rem;font:500 .75rem/1 Figtree,sans-serif;
@@ -125,7 +124,20 @@ header{
 }
 header nav{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
 
-/* Faixa de titulo, equivalente ao x-slot name="header" do Breeze. */
+/* Botao de tema: icone redondo discreto, como no euconvido. */
+.tema{
+  display:inline-flex;align-items:center;justify-content:center;
+  border:0;background:none;border-radius:var(--r-full);padding:.5rem;
+  color:var(--mute);cursor:pointer;line-height:0;
+  transition:background .15s,color .15s;
+}
+.tema:hover{background:var(--chip-hover);color:var(--ink)}
+.tema svg{display:block}
+/* Qual icone aparece depende do tema: sol no escuro (oferece a volta ao
+   claro), lua no claro. Sem JS para trocar icone -- so CSS. */
+.tema .sol{display:none}
+.tema .lua{display:block}
+
 .hero{max-width:80rem;margin:auto;padding:1.25rem 1rem 1.5rem}
 .eyebrow{
   display:inline-block;margin-bottom:.35rem;
@@ -154,62 +166,41 @@ footer a:hover{text-decoration:none}
   text-decoration:none;cursor:pointer;box-shadow:var(--sh-sm);
   transition:background .15s,box-shadow .15s,color .15s;
 }
-.btn:hover{background:var(--v700)}
+.btn:hover{background:var(--accent-hover)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-/* .lime era o destaque da identidade antiga; aqui e o primario. */
 .btn.lime{background:var(--accent);color:#fff}
-.btn.lime:hover{background:var(--v700)}
-.btn.ghost{
-  background:var(--surface);color:var(--g700);
-  border-color:var(--line-strong);box-shadow:var(--sh-sm);
-}
-.btn.ghost:hover{background:var(--g50)}
+.btn.lime:hover{background:var(--accent-hover)}
+.btn.ghost{background:var(--surface);color:var(--ghost-fg);border-color:var(--ghost-border)}
+.btn.ghost:hover{background:var(--ghost-hover)}
 .btn.small{padding:.375rem .75rem;font-size:.8125rem}
 .linkbtn{
   border:0;background:none;padding:0;cursor:pointer;
-  font:400 .875rem/1.4 Figtree,sans-serif;color:var(--ink-2);
-  text-decoration:underline;
+  font:400 .875rem/1.4 Figtree,sans-serif;color:var(--ink-2);text-decoration:underline;
 }
 .linkbtn:hover{text-decoration:none}
 
-@media (prefers-color-scheme:dark){
-  .btn.ghost{color:var(--g200);border-color:var(--g600)}
-  .btn.ghost:hover{background:var(--g700)}
-}
-
-/* Selo de papel do usuario. */
 .who{
   font:500 .75rem/1.4 Figtree,sans-serif;padding:.25rem .75rem;
-  border-radius:var(--r-full);background:var(--g100);color:var(--g700);
+  border-radius:var(--r-full);background:var(--who-bg);color:var(--who-fg);
   white-space:nowrap;
 }
-/* A equipe aparece como "area restrita" -- vermelho, igual ao euconvido. */
-.who.admin{background:var(--red100);color:var(--red800)}
-@media (prefers-color-scheme:dark){
-  .who{background:var(--g700);color:var(--g300)}
-  .who.admin{background:#7f1d1d;color:#fecaca}
-}
+/* A equipe aparece em vermelho, igual ao selo "area restrita" do euconvido. */
+.who.admin{background:var(--who-admin-bg);color:var(--who-admin-fg)}
 
 /* ------------------------------------------------------------- formulario */
 
-label{display:grid;gap:.375rem;font:500 .875rem/1.4 Figtree,sans-serif;color:var(--g700)}
+label{display:grid;gap:.375rem;font:500 .875rem/1.4 Figtree,sans-serif;color:var(--label-fg)}
 label span{font-weight:400;color:var(--mute);font-size:.8125rem}
 input,select,textarea{
   width:100%;font:400 .875rem/1.5 Figtree,sans-serif;
-  padding:.5rem .75rem;color:var(--ink);background:var(--surface);
-  border:1px solid var(--line-strong);border-radius:var(--r-md);
-  box-shadow:var(--sh-sm);
+  padding:.5rem .75rem;color:var(--ink);background:var(--input-bg);
+  border:1px solid var(--input-border);border-radius:var(--r-md);box-shadow:var(--sh-sm);
 }
 textarea{resize:vertical}
 form.stack{display:grid;gap:.875rem}
 .row{display:flex;justify-content:space-between;gap:.75rem;flex-wrap:wrap;
   margin-top:.875rem;font-size:.875rem}
-@media (prefers-color-scheme:dark){
-  label{color:var(--g300)}
-  input,select,textarea{background:var(--g900);border-color:var(--g700)}
-}
 
-/* Caixa de autenticacao: card do Breeze, centrado. */
 .auth{
   max-width:28rem;margin:1rem auto 0;background:var(--surface);
   border-radius:var(--r-lg);padding:1.5rem;box-shadow:var(--sh);
@@ -217,9 +208,7 @@ form.stack{display:grid;gap:.875rem}
 .auth h2{font-size:1.125rem;font-weight:600;margin-bottom:.25rem}
 .auth p{color:var(--ink-2);font-size:.875rem;margin-bottom:1.25rem}
 
-#feedback{
-  font-size:.875rem;color:var(--ink-2);min-height:1.25rem;margin-bottom:1rem;
-}
+#feedback{font-size:.875rem;color:var(--ink-2);min-height:1.25rem;margin-bottom:1rem}
 #feedback.error{color:var(--bad);font-weight:500}
 
 /* ------------------------------------------------------- barra de controle */
@@ -230,40 +219,29 @@ form.stack{display:grid;gap:.875rem}
 }
 .toolbar .left,.toolbar .right{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
 
-/* Controle segmentado, para 2 a 3 opcoes. */
-.seg{
-  display:inline-flex;background:var(--g100);border-radius:var(--r-full);padding:.1875rem;
-}
+/* Controle segmentado: capsula unica, para 2 a 3 opcoes. */
+.seg{display:inline-flex;background:var(--chip-bg);border-radius:var(--r-full);padding:.1875rem}
 .seg button{
   border:0;background:none;border-radius:var(--r-full);
   padding:.375rem .75rem;font:500 .8125rem/1.25 Figtree,sans-serif;
-  cursor:pointer;color:var(--g600);transition:background .15s,color .15s;
+  cursor:pointer;color:var(--chip-fg);transition:background .15s,color .15s;
 }
-.seg button[aria-pressed="true"]{background:var(--g800);color:#fff}
+.seg button[aria-pressed="true"]{background:var(--chip-on-bg);color:var(--chip-on-fg)}
 
 /*
- * Abas de area (.tabs). O .seg e capsula unica e so serve a poucas opcoes;
+ * Abas de area. O .seg acima e capsula unica e so serve a poucas opcoes;
  * com 11 itens quebrando em varias linhas o raio de 99px corta os botoes
- * das pontas. Chips individuais resolvem -- e e exatamente o padrao do
- * euconvido: rounded-full px-3 py-1 text-sm, ativo gray-800.
+ * das pontas. Chips individuais resolvem -- e e o padrao do euconvido:
+ * rounded-full px-3 py-1 text-sm, ativo gray-800.
  */
 .tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin:0 0 1.25rem;padding:0;list-style:none}
 .tabs button{
-  border:0;border-radius:var(--r-full);
-  background:var(--g100);color:var(--g700);
+  border:0;border-radius:var(--r-full);background:var(--chip-bg);color:var(--chip-fg);
   padding:.25rem .75rem;font:400 .875rem/1.5 Figtree,sans-serif;
   cursor:pointer;white-space:nowrap;transition:background .15s,color .15s;
 }
-.tabs button:hover{background:var(--g200)}
-.tabs button[aria-selected="true"]{background:var(--g800);color:#fff}
-@media (prefers-color-scheme:dark){
-  .seg{background:var(--g700)}
-  .seg button{color:var(--g300)}
-  .seg button[aria-pressed="true"]{background:var(--g200);color:var(--g900)}
-  .tabs button{background:var(--g700);color:var(--g300)}
-  .tabs button:hover{background:var(--g600)}
-  .tabs button[aria-selected="true"]{background:var(--g200);color:var(--g900)}
-}
+.tabs button:hover{background:var(--chip-hover)}
+.tabs button[aria-selected="true"]{background:var(--chip-on-bg);color:var(--chip-on-fg)}
 
 .site-select{min-width:15rem;max-width:100%;width:auto;font-weight:500}
 .field{width:auto;min-width:0;font-weight:500}
@@ -272,19 +250,14 @@ form.stack{display:grid;gap:.875rem}
 /* ---------------------------------------------------------------- cartoes */
 
 .grid{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
-.card{
-  background:var(--surface);border-radius:var(--r-lg);padding:1.25rem;
-  box-shadow:var(--sh);
-}
+.card{background:var(--surface);border-radius:var(--r-lg);padding:1.25rem;box-shadow:var(--sh)}
 .card h3{
   font:500 .75rem/1.4 Figtree,sans-serif;text-transform:uppercase;
   letter-spacing:.05em;color:var(--mute);margin-bottom:.875rem;
-  display:flex;flex-wrap:wrap;justify-content:space-between;
-  align-items:baseline;gap:.5rem;
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.5rem;
 }
 .card h3 small{text-transform:none;letter-spacing:0;font-weight:400;font-size:.75rem}
 
-/* Cartao de numero. */
 .kpis{grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))}
 .kpi .label{
   font:500 .75rem/1.4 Figtree,sans-serif;text-transform:uppercase;
@@ -299,10 +272,10 @@ form.stack{display:grid;gap:.875rem}
 .kpi .delta .down{color:var(--bad)}
 .kpi .hint{font-size:.75rem;color:var(--mute);margin-top:.25rem}
 
-/* Faixa de dados do plano: escura, como o cartao de destaque do Breeze. */
+/* Faixa escura de destaque; mantem o contraste nos dois temas. */
 .plan{
   display:grid;grid-template-columns:minmax(0,1.2fr) repeat(4,minmax(0,1fr));
-  gap:1.25rem;align-items:center;background:var(--g800);color:var(--g100);
+  gap:1.25rem;align-items:center;background:var(--dark-panel);color:var(--g100);
   box-shadow:var(--sh);
 }
 .plan .name{font-size:1.125rem;font-weight:600}
@@ -314,25 +287,17 @@ form.stack{display:grid;gap:.875rem}
 .plan dd{margin:.25rem 0 0;font-weight:500;font-size:.875rem;overflow-wrap:anywhere}
 .plan a{color:#fff;text-decoration:underline}
 
-/* Etiqueta de situacao: rounded-full px-3 py-1 text-xs font-medium. */
 .pill{
   display:inline-flex;align-items:center;gap:.375rem;
   border-radius:var(--r-full);padding:.25rem .75rem;
   font:500 .75rem/1.4 Figtree,sans-serif;
-  background:var(--g100);color:var(--g700);
+  background:var(--pill-bg);color:var(--pill-fg);
 }
-.pill.active,.pill.sucesso{background:var(--green100);color:var(--green800)}
-.pill.pending{background:var(--yel100);color:var(--yel800)}
-.pill.suspended,.pill.canceled,
+.pill.active,.pill.sucesso,.pill.paid{background:var(--pill-ok-bg);color:var(--pill-ok-fg)}
+.pill.pending,.pill.processing{background:var(--pill-warn-bg);color:var(--pill-warn-fg)}
+.pill.suspended,.pill.canceled,.pill.cancelled,.pill.failed,.pill.refunded,
 .pill.senha_incorreta,.pill.inexistente,.pill.nao_confirmado{
-  background:var(--red100);color:var(--red800);
-}
-@media (prefers-color-scheme:dark){
-  .pill{background:var(--g700);color:var(--g300)}
-  .pill.active,.pill.sucesso{background:#14532d;color:#86efac}
-  .pill.pending{background:#713f12;color:#fde047}
-  .pill.suspended,.pill.canceled,
-  .pill.senha_incorreta,.pill.inexistente,.pill.nao_confirmado{background:#7f1d1d;color:#fca5a5}
+  background:var(--pill-bad-bg);color:var(--pill-bad-fg);
 }
 
 /* ---------------------------------------------------------------- grafico */
@@ -346,13 +311,12 @@ form.stack{display:grid;gap:.875rem}
   stroke-linejoin:round;stroke-linecap:round}
 .chart-wrap .cross{stroke:var(--line-strong);stroke-width:1;stroke-dasharray:3 3}
 .chart-wrap .dot{fill:var(--accent);stroke:var(--surface);stroke-width:2}
-.chart-eixo{display:flex;justify-content:space-between;font:500 .6875rem/1 Figtree,sans-serif;
-  color:var(--mute);margin-top:.5rem}
+.chart-eixo{display:flex;justify-content:space-between;
+  font:500 .6875rem/1 Figtree,sans-serif;color:var(--mute);margin-top:.5rem}
 .tip{
-  position:absolute;pointer-events:none;background:var(--g900);color:#fff;
+  position:absolute;pointer-events:none;background:var(--tip-bg);color:#fff;
   border-radius:var(--r-md);padding:.375rem .625rem;font-size:.75rem;line-height:1.4;
-  white-space:nowrap;transform:translate(-50%,-100%);margin-top:-.5rem;
-  box-shadow:var(--sh-md);
+  white-space:nowrap;transform:translate(-50%,-100%);margin-top:-.5rem;box-shadow:var(--sh-md);
 }
 .tip b{font-weight:600}
 
@@ -360,22 +324,19 @@ form.stack{display:grid;gap:.875rem}
 
 .lists{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
 .bars{list-style:none;margin:0;padding:0;display:grid;gap:.75rem}
-.bars li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25rem .75rem;
-  font-size:.875rem}
+.bars li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25rem .75rem;font-size:.875rem}
 .bars .lab{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bars .val{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
 .bars .val small{display:block;font-weight:400;color:var(--mute);font-size:.6875rem}
 .bars .track{grid-column:1/-1;height:.375rem;border-radius:var(--r-full);
-  background:var(--g200);overflow:hidden}
+  background:var(--track);overflow:hidden}
 .bars .fill{display:block;height:100%;border-radius:var(--r-full);background:var(--accent)}
 .empty-note{color:var(--mute);font-size:.875rem}
-@media (prefers-color-scheme:dark){.bars .track{background:var(--g700)}}
 
 /* ----------------------------------------------------------------- tabelas */
 
 table{width:100%;border-collapse:collapse;font-size:.875rem}
-th,td{text-align:left;padding:.625rem .75rem;border-bottom:1px solid var(--line);
-  white-space:nowrap}
+th,td{text-align:left;padding:.625rem .75rem;border-bottom:1px solid var(--line);white-space:nowrap}
 th{font:500 .6875rem/1.4 Figtree,sans-serif;text-transform:uppercase;
   letter-spacing:.05em;color:var(--mute);background:var(--surface-2)}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
@@ -400,16 +361,99 @@ pre.code{
   white-space:pre-wrap;word-break:break-all;
 }
 
-/* --------------------------------------------------------- estado vazio */
-
 .empty-state{
   text-align:center;max-width:34rem;margin:1.5rem auto;background:var(--surface);
   border-radius:var(--r-lg);padding:2rem;box-shadow:var(--sh);
 }
 .empty-state h2{font-size:1.125rem;margin-bottom:.5rem}
 .empty-state p{color:var(--ink-2);font-size:.875rem}
-
 .skeleton .value,.skeleton .bars{opacity:.35}
+
+/* ==================================================================
+   TEMA ESCURO
+   ==================================================================
+   Um bloco de variaveis, nada mais: todos os componentes acima leem os
+   papeis semanticos, nunca a paleta crua.
+   Esta emitido DUAS VEZES de proposito:
+     1) na media query, valendo so quando NAO houve escolha explicita
+        (html.tema-claro desliga);
+     2) em html.tema-escuro, que vence a preferencia do sistema.
+   CSS puro nao permite combinar media query e classe numa regra so, e
+   duplicar 30 linhas de variaveis e menos ruim que espalhar @media por
+   cada componente -- era assim antes, e dava dez lugares para esquecer.
+   ================================================================== */
+
+@media (prefers-color-scheme:dark){
+  html:not(.tema-claro){
+    --bg:var(--g900);
+    --surface:var(--g800);
+    --surface-2:var(--g900);
+    --ink:var(--g100);
+    --ink-2:var(--g300);
+    --mute:var(--g400);
+    --line:var(--g700);
+    --line-strong:var(--g600);
+    --accent:var(--v500);
+    --accent-hover:#a78bfa;
+    --good:#86efac; --bad:#fca5a5; --warn:#fde047;
+    --input-bg:var(--g900);
+    --input-border:var(--g700);
+    --label-fg:var(--g300);
+    --ghost-fg:var(--g200);
+    --ghost-border:var(--g600);
+    --ghost-hover:var(--g700);
+    --chip-bg:var(--g700);  --chip-fg:var(--g300);  --chip-hover:var(--g600);
+    --chip-on-bg:var(--g200); --chip-on-fg:var(--g900);
+    --who-bg:var(--g700); --who-fg:var(--g300);
+    --who-admin-bg:#7f1d1d; --who-admin-fg:#fecaca;
+    --pill-bg:var(--g700);     --pill-fg:var(--g300);
+    --pill-ok-bg:#14532d;      --pill-ok-fg:#86efac;
+    --pill-warn-bg:#713f12;    --pill-warn-fg:#fde047;
+    --pill-bad-bg:#7f1d1d;     --pill-bad-fg:#fca5a5;
+    --track:var(--g700);
+    --white:var(--g800); --paper:var(--g900); --lilac-soft:var(--g700);
+  }
+}
+
+html.tema-escuro{
+  --bg:var(--g900);
+  --surface:var(--g800);
+  --surface-2:var(--g900);
+  --ink:var(--g100);
+  --ink-2:var(--g300);
+  --mute:var(--g400);
+  --line:var(--g700);
+  --line-strong:var(--g600);
+  --accent:var(--v500);
+  --accent-hover:#a78bfa;
+  --good:#86efac; --bad:#fca5a5; --warn:#fde047;
+  --input-bg:var(--g900);
+  --input-border:var(--g700);
+  --label-fg:var(--g300);
+  --ghost-fg:var(--g200);
+  --ghost-border:var(--g600);
+  --ghost-hover:var(--g700);
+  --chip-bg:var(--g700);  --chip-fg:var(--g300);  --chip-hover:var(--g600);
+  --chip-on-bg:var(--g200); --chip-on-fg:var(--g900);
+  --who-bg:var(--g700); --who-fg:var(--g300);
+  --who-admin-bg:#7f1d1d; --who-admin-fg:#fecaca;
+  --pill-bg:var(--g700);     --pill-fg:var(--g300);
+  --pill-ok-bg:#14532d;      --pill-ok-fg:#86efac;
+  --pill-warn-bg:#713f12;    --pill-warn-fg:#fde047;
+  --pill-bad-bg:#7f1d1d;     --pill-bad-fg:#fca5a5;
+  --track:var(--g700);
+  --white:var(--g800); --paper:var(--g900); --lilac-soft:var(--g700);
+}
+
+/* Troca do icone do botao conforme o tema em vigor. */
+@media (prefers-color-scheme:dark){
+  html:not(.tema-claro) .tema .sol{display:block}
+  html:not(.tema-claro) .tema .lua{display:none}
+}
+html.tema-escuro .tema .sol{display:block}
+html.tema-escuro .tema .lua{display:none}
+html.tema-claro .tema .sol{display:none}
+html.tema-claro .tema .lua{display:block}
 
 /* ------------------------------------------------------------ responsivo */
 

@@ -4,10 +4,13 @@ declare(strict_types=1);
 /*
  * Superficie administrativa da API.
  *
- * Espelha o /admin/ do euconvido. Nao inclui financeiro, pagamentos nem
- * newsletter: no minidot nao existe dado por baixo dessas telas (sem
- * cobranca integrada, sem gateway, sem lista) e construi-las significaria
- * inventar um sistema de pagamentos.
+ * Espelha o /admin/ do euconvido. Nao inclui newsletter, que no minidot nao
+ * tem dado por baixo (sem lista de inscritos).
+ *
+ * Pagamentos existe (ver lib/pagamentos.php), mas com modelo DIFERENTE do
+ * euconvido: la e marketplace, cada dono de evento conecta a propria conta
+ * por OAuth e recebe dos convidados; aqui a Minidot recebe na sua conta, com
+ * uma credencial so. Por isso nao ha OAuth, callback nem renovacao de token.
  *
  * TODA rota aqui passa por require_admin(). TODA rota que altera estado
  * chama audit() -- com duas pessoas administrando, sem isso nao ha como
@@ -62,6 +65,13 @@ function admin_dispatch(string $method, string $path): never
 
         'GET /admin/support'                => 'admin_support_show',
         'PUT /admin/support'                => 'admin_support_update',
+
+        'GET /admin/payments'               => 'admin_pay_show',
+        'PUT /admin/payments'               => 'admin_pay_update',
+        'POST /admin/payments/test'         => 'admin_pay_test',
+        'GET /admin/payments/list'          => 'admin_pay_list',
+        'POST /admin/payments/charge'       => 'admin_pay_charge',
+        'POST /admin/payments/{id}/cancel'  => 'admin_pay_cancel',
     ];
 
     foreach ($rotas as $padrao => $handler) {
@@ -1114,6 +1124,177 @@ function admin_catalog_toggle_plan(string $id): never
     setting_set('catalog.planos_desligados', $desligados);
     audit($estava ? 'catalogo.ligou_plano' : 'catalogo.desligou_plano', $id);
     respond(200, ['ok' => true, 'ativo' => $estava]);
+}
+
+// ===================================================================
+// Pagamentos (Mercado Pago)
+// ===================================================================
+
+const PAG_CAMPOS = [
+    'pagamentos.mercadopago.access_token'   => ['access_token',   true],
+    'pagamentos.mercadopago.public_key'     => ['public_key',     false],
+    'pagamentos.mercadopago.webhook_secret' => ['webhook_secret', true],
+];
+
+function admin_pay_show(): never
+{
+    $cfg = settings_for_screen(array_keys(PAG_CAMPOS));
+
+    $resumo = db()->query(
+        "SELECT status, COUNT(*) AS n, COALESCE(SUM(amount),0) AS total
+           FROM payments GROUP BY status"
+    )->fetchAll();
+
+    $recebido = db()->query(
+        "SELECT COALESCE(SUM(net_amount),0) AS liquido,
+                COALESCE(SUM(amount),0)     AS bruto,
+                COALESCE(SUM(fee),0)        AS taxas,
+                COUNT(*)                    AS n
+           FROM payments
+          WHERE status = 'paid'
+            AND paid_at > UTC_TIMESTAMP(6) - INTERVAL 30 DAY"
+    )->fetch();
+
+    respond(200, [
+        'config'     => $cfg,
+        'configurado'=> mp_configurado(),
+        'modo'       => mp_modo(),
+        'precos'     => setting('pagamentos.precos', precos_padrao()) ?: precos_padrao(),
+        'resumo'     => $resumo,
+        'ultimos_30' => $recebido,
+        'webhook_url'=> rtrim((string) config('site_url'), '/') . '/api/webhooks/mercadopago',
+        'eventos_com_erro' => (int) db()->query(
+            "SELECT COUNT(*) FROM payment_events WHERE processado = 0"
+        )->fetchColumn(),
+        'aviso' => 'Cole o access token da conta que vai RECEBER. Token que '
+                 . 'comeca com TEST- cobra em modo de teste; APP_USR- cobra de '
+                 . 'verdade. Configure a URL de webhook acima no painel do '
+                 . 'Mercado Pago, em Suas integracoes > Webhooks, e guarde a '
+                 . 'chave secreta que ele gera: sem ela toda notificacao e '
+                 . 'recusada.',
+    ]);
+}
+
+function admin_pay_update(): never
+{
+    $b = body();
+    $alteradas = settings_apply(PAG_CAMPOS, $b);
+
+    // Tabela de precos: plano x periodicidade, em reais.
+    if (isset($b['precos']) && is_array($b['precos'])) {
+        $limpo = [];
+        foreach (['basic', 'flow', 'own'] as $plano) {
+            foreach (['mensal', 'anual', 'avulso'] as $per) {
+                $v = $b['precos'][$plano][$per] ?? 0;
+                $v = is_numeric($v) ? round((float) $v, 2) : 0.0;
+                if ($v < 0) {
+                    fail(400, 'preco_invalido', 'preco nao pode ser negativo');
+                }
+                $limpo[$plano][$per] = $v;
+            }
+        }
+        setting_set('pagamentos.precos', $limpo);
+        $alteradas[] = 'pagamentos.precos';
+    }
+
+    if ($alteradas === []) {
+        fail(400, 'nothing_to_update', 'nenhum campo valido enviado');
+    }
+
+    audit('pagamentos.salvou_configuracao', null, ['campos' => $alteradas, 'modo' => mp_modo()]);
+    respond(200, ['ok' => true, 'campos' => $alteradas, 'modo' => mp_modo()]);
+}
+
+function admin_pay_test(): never
+{
+    if (!mp_configurado()) {
+        fail(409, 'nao_configurado', 'cole o access token antes de testar');
+    }
+    try {
+        $conta = mp_conta();
+    } catch (Throwable $e) {
+        audit('pagamentos.teste_falhou', null, ['erro' => $e->getMessage()]);
+        fail(502, 'mp_error', $e->getMessage());
+    }
+
+    audit('pagamentos.teste_ok', null, ['conta' => $conta['id'] ?? null, 'modo' => mp_modo()]);
+    respond(200, ['ok' => true, 'conta' => $conta, 'modo' => mp_modo()]);
+}
+
+function admin_pay_list(): never
+{
+    [$limite, $offset] = admin_paging();
+    $status = $_GET['status'] ?? null;
+    $validos = ['pending', 'processing', 'paid', 'failed', 'refunded', 'cancelled'];
+
+    $where = '';
+    $args  = [];
+    if ($status !== null && in_array($status, $validos, true)) {
+        $where = 'WHERE p.status = ?';
+        $args  = [$status];
+    }
+
+    $st = db()->prepare(
+        "SELECT p.id, p.token, p.descricao, p.amount, p.fee, p.net_amount,
+                p.status, p.payment_method, p.periodo_ini, p.periodo_fim,
+                p.vencimento, p.paid_at, p.created_at, p.init_point,
+                p.external_id, s.name AS site, c.name AS cliente
+           FROM payments p
+           JOIN sites s   ON s.id = p.site_id
+           JOIN clients c ON c.id = s.client_id
+           $where
+          ORDER BY p.created_at DESC
+          LIMIT $limite OFFSET $offset"
+    );
+    $st->execute($args);
+
+    $total = db()->prepare("SELECT COUNT(*) FROM payments p $where");
+    $total->execute($args);
+
+    respond(200, [
+        'pagamentos' => $st->fetchAll(),
+        'total'      => (int) $total->fetchColumn(),
+        'limit'      => $limite,
+        'offset'     => $offset,
+    ]);
+}
+
+function admin_pay_charge(): never
+{
+    if (!mp_configurado()) {
+        fail(409, 'nao_configurado', 'configure o access token do Mercado Pago antes de cobrar');
+    }
+    $b = body();
+    $siteId = (string) ($b['site_id'] ?? '');
+    if ($siteId === '') {
+        fail(400, 'missing_param', 'informe o site_id');
+    }
+    $valor = isset($b['valor']) && is_numeric($b['valor']) ? round((float) $b['valor'], 2) : null;
+
+    try {
+        $cobranca = criar_cobranca($siteId, $valor, $b['vencimento'] ?? null);
+    } catch (RuntimeException $e) {
+        fail(502, 'mp_error', $e->getMessage());
+    }
+
+    respond(201, ['ok' => true, 'cobranca' => $cobranca]);
+}
+
+function admin_pay_cancel(string $id): never
+{
+    $st = db()->prepare('SELECT id, status, descricao, external_id FROM payments WHERE id = ?');
+    $st->execute([$id]);
+    $pag = $st->fetch();
+    if (!$pag) {
+        fail(404, 'payment_not_found', 'cobranca nao encontrada');
+    }
+    if ($pag['status'] === 'paid') {
+        fail(409, 'ja_pago', 'esta cobranca foi paga; para devolver, estorne no painel do Mercado Pago');
+    }
+
+    db()->prepare("UPDATE payments SET status = 'cancelled' WHERE id = ?")->execute([$id]);
+    audit('pagamentos.cancelou', (string) $pag['id'], ['descricao' => $pag['descricao']]);
+    respond(200, ['ok' => true]);
 }
 
 // ===================================================================
