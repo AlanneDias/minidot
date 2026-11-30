@@ -1,0 +1,13 @@
+{
+  "title": "Minidot — Do zero ao seu espaço online",
+  "style": "clean minimal motion-graphics, warm yellow accent (#FFD83D) on soft off-white, friendly small-business owner, soft natural light, cinematic, no text, no logos",
+  "ratio": "1280:720",
+  "duration": 5,
+  "episodes": [
+    { "slug": "01-discover", "title": "Discover", "prompt": "A small business owner at a cozy counter talking with a consultant, notebook open, sketching ideas" },
+    { "slug": "02-simplify", "title": "Simplify", "prompt": "Tangled colorful threads on a table being smoothed into one clean straight yellow line" },
+    { "slug": "03-build", "title": "Build", "prompt": "A hand assembling a small glowing yellow dot into a tidy digital storefront on a tablet" },
+    { "slug": "04-launch", "title": "Launch", "prompt": "A shop owner's phone showing a new page going live, customers' messages arriving, confetti of yellow dots" },
+    { "slug": "05-evolve", "title": "Evolve", "prompt": "A small plant growing next to a laptop, time-lapse, yellow dots rising like a gentle chart" }
+  ]
+}
