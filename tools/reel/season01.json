@@ -17,7 +17,28 @@
   },
   "episodes": [
     {
-      "slug": "01-manicure",
+      "slug": "01-lojista",
+      "profissao": "Lojista",
+      "solucao": "Vitrine interativa",
+      "cena": "Loja de roupas pequena e minimalista, você (a dona) arruma uma arara enquanto uma cliente prova uma peça; o celular sobre o balcão acende o tempo todo",
+      "mensagens": [
+        "Esse vestido ainda tem no M?",
+        "Manda foto de novo?",
+        "Qual o preço do conjunto bege?",
+        "Aceita pix?",
+        "Tem outras cores?",
+        "Alô??"
+      ],
+      "cartoes": {
+        "problema": "Você abriu\numa loja.\n\nNão um catálogo\nde WhatsApp.",
+        "solucao": "Menos fotos\nreenviadas.\n\nMais tempo\npara vender.",
+        "titulo_final": "Vitrine interativa.",
+        "final": "logo + Vitrine interativa. + Your own spot online. + minidot.me"
+      },
+      "figurino": "top preto minimalista sem manga (o mesmo em toda a temporada)"
+    },
+    {
+      "slug": "02-manicure",
       "profissao": "Manicure",
       "solucao": "Solicitação de agendamento",
       "cena": "Salão minimalista, você esmalta as unhas de uma cliente",
@@ -34,10 +55,10 @@
         "solucao": "Solicitação de agendamento",
         "final": "logo + Your own spot online. + minidot.me"
       },
-      "figurino": "minimalista, preto"
+      "figurino": "top preto minimalista sem manga (o mesmo em toda a temporada)"
     },
     {
-      "slug": "02-confeiteira",
+      "slug": "03-confeiteira",
       "profissao": "Confeiteira",
       "solucao": "Catálogo de doces",
       "cena": "Cozinha clara, você decora bolo enquanto uma cliente espera",
@@ -54,27 +75,7 @@
         "solucao": "Catálogo de doces",
         "final": "logo + Your own spot online. + minidot.me"
       },
-      "figurino": "a definir conforme a profissão"
-    },
-    {
-      "slug": "03-lojista",
-      "profissao": "Lojista",
-      "solucao": "Vitrine interativa",
-      "cena": "Loja pequena, você arruma a vitrine com uma cliente provando peça",
-      "mensagens": [
-        "Esse vestido ainda tem no M?",
-        "Manda foto de novo?",
-        "Qual o preço do conjunto bege?",
-        "Aceita pix?",
-        "Tem outras cores?",
-        "Alô??"
-      ],
-      "cartoes": {
-        "problema": "A definir (revisar copy)",
-        "solucao": "Vitrine interativa",
-        "final": "logo + Your own spot online. + minidot.me"
-      },
-      "figurino": "a definir conforme a profissão"
+      "figurino": "top preto minimalista sem manga (o mesmo em toda a temporada)"
     },
     {
       "slug": "04-lash-designer",
@@ -94,7 +95,7 @@
         "solucao": "Serviços e horários",
         "final": "logo + Your own spot online. + minidot.me"
       },
-      "figurino": "a definir conforme a profissão"
+      "figurino": "top preto minimalista sem manga (o mesmo em toda a temporada)"
     },
     {
       "slug": "05-psicóloga",
@@ -114,7 +115,7 @@
         "solucao": "Informações e contato",
         "final": "logo + Your own spot online. + minidot.me"
       },
-      "figurino": "a definir conforme a profissão"
+      "figurino": "top preto minimalista sem manga (o mesmo em toda a temporada)"
     },
     {
       "slug": "06-fotógrafa",
@@ -134,7 +135,7 @@
         "solucao": "Portfólio e orçamentos",
         "final": "logo + Your own spot online. + minidot.me"
       },
-      "figurino": "a definir conforme a profissão"
+      "figurino": "top preto minimalista sem manga (o mesmo em toda a temporada)"
     },
     {
       "slug": "07-personal-trainer",
@@ -154,7 +155,7 @@
         "solucao": "Apresentação dos planos",
         "final": "logo + Your own spot online. + minidot.me"
       },
-      "figurino": "a definir conforme a profissão"
+      "figurino": "top preto minimalista sem manga (o mesmo em toda a temporada)"
     },
     {
       "slug": "08-tatuadora",
@@ -174,7 +175,7 @@
         "solucao": "Portfólio e briefing",
         "final": "logo + Your own spot online. + minidot.me"
       },
-      "figurino": "a definir conforme a profissão"
+      "figurino": "top preto minimalista sem manga (o mesmo em toda a temporada)"
     },
     {
       "slug": "09-corretora",
@@ -194,7 +195,7 @@
         "solucao": "Catálogo de imóveis",
         "final": "logo + Your own spot online. + minidot.me"
       },
-      "figurino": "a definir conforme a profissão"
+      "figurino": "top preto minimalista sem manga (o mesmo em toda a temporada)"
     },
     {
       "slug": "10-loja-de-locação",
@@ -214,7 +215,7 @@
         "solucao": "Consulta de peças",
         "final": "logo + Your own spot online. + minidot.me"
       },
-      "figurino": "a definir conforme a profissão"
+      "figurino": "top preto minimalista sem manga (o mesmo em toda a temporada)"
     }
   ]
 }

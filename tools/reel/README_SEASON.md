@@ -1,5 +1,5 @@
 # Temporada 01 — 10 episódios (dados em `season01.json`)
-Ep. 01 já tem roteiro (`SHOTS.md`) e cartões (`cards/`). Os demais usam a mesma estrutura de 20 s,
+Ep. 01 agora é a Lojista (decisão da usuária). A Manicure passou a ser o ep. 02 (roteiro em SHOTS.md).
 trocando profissão, cena, mensagens e a solução apresentada.
 
 ## Pendência de regra (precisa da sua decisão)

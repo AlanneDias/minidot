@@ -1,7 +1,14 @@
-# Prompt para gerar a cena de 12 s em qualquer IA de vídeo (Veo, Kling, Sora, Runway, HeyGen…)
-Anexe como referência: tools/reel/refs/face_01..04 (ou os vídeos originais). Formato 9:16, 12 s (ou 3 clipes de 4–5 s). Desligar áudio.
+# Episódio 01 — Lojista (cena de 12 s). Use em Kling/Higgsfield/Runway/Veo: 3 clipes de 5 s, 9:16, sem áudio.
+Referência: tools/reel/refs/folha_de_referencia.jpg (rosto, cabelo longo preto e tatuagens do braço direito).
+Mensagens (overlay na edição, não na IA): "Esse vestido ainda tem no M?" · "Manda foto de novo?" · "Qual o preço do conjunto bege?" · "Aceita pix?" · "Tem outras cores?" · "Alô??"
 
-**Prompt (EN):**
-Photorealistic vertical 9:16 mockumentary comedy, inspired by The Office. Handheld documentary camera, natural light, minimalist nail salon. The woman from the reference videos — keep her exact face, proportions, long straight black hair, skin tone and ALL her tattoos (floral tattoos on her right arm, forearm and hand) unchanged, no beautifying — wears a minimalist black sleeveless top and is doing a client's nails (the client is a different woman). Her phone on the table keeps lighting up with messages and interrupting her. 0–4 s: she concentrates, phone lights up, she tries to ignore it, jaw tense, side glance. 4–8 s: another message; she rolls her eyes exaggeratedly with raised eyebrows, picks up the phone, types irritated, awkward pause, resumes working. 8–12 s: phone buzzes again; she slowly turns and stares straight into the camera, deadpan, frustrated but funny, held awkward silence, subtle sudden comedic push-in zoom. No dialogue, no lip-sync, no music, no sound effects, completely silent. No text, subtitles, logos, watermarks, readable screens or end cards. Natural hands and anatomy, consistent identity in every shot.
+## Clipe 1
+Photorealistic vertical 9:16 mockumentary comedy, handheld documentary camera, natural light, small minimalist clothing boutique. The woman from the reference (exact face, long straight black hair, skin tone, floral tattoos on right arm, forearm and hand, no beautifying) is the shop owner, wearing a minimalist black sleeveless top. She adjusts clothes on a rack while another woman, the customer, tries on a jacket in the background. The owner's phone on the counter keeps lighting up; she concentrates, tries to ignore it, jaw tense, side glance at the phone. Completely silent, no dialogue, no lip-sync, no text, no logos, no watermark, no readable screens.
 
-Mensagens em português (overlay na edição, não na IA): "Amiga, tem horário amanhã?" · "Quanto é a manutenção?" · "Você faz alongamento?" · "Me manda sua localização?" · "Ainda tem vaga no sábado?" · "???"
+## Clipe 2
+Same woman, same black top, same boutique, handheld mockumentary. Another message arrives. She stops, rolls her eyes exaggeratedly with raised eyebrows, picks up the phone, scrolls through photos and types irritated, awkward pause, puts it down and goes back to the customer with a forced smile. Silent, no text, no logos, natural hands and anatomy.
+
+## Clipe 3
+Same woman, same black top, same boutique, handheld mockumentary. The phone buzzes again. She slowly turns her head and stares straight into the camera, deadpan, frustrated but funny, exhausted disbelief, held awkward silence, subtle sudden comedic push-in zoom on her face. Silent, no text, no logos.
+
+Cartões do episódio (já prontos): tools/reel/cards/01-lojista/card1-3.png

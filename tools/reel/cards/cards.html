@@ -16,7 +16,9 @@ p{margin-top:46px;font-weight:500;font-size:50px}
 </style>
 <body class="c1"><h1>Você abriu<br>um negócio.</h1><h1>Não uma central<br>de atendimento.</h1></body>
 <script>
-const c=new URLSearchParams(location.search).get('c');
+const q=new URLSearchParams(location.search),c=q.get('c'),esc=t=>(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'),br=t=>esc(t).split('\n\n').map(x=>x.replace(/\n/g,'<br>')).join('</h1><h1>');
+if(q.get('p')){const P=q.get('p'),S=q.get('s'),F=q.get('f');if(c==='1')document.body.outerHTML='<body class="c1"><h1>'+br(P)+'</h1></body>';if(c==='2')document.body.outerHTML='<body class="c2"><h1>'+br(S)+'</h1></body>';if(c==='3')document.body.outerHTML='<body class="c3"><div class="logo">minid<span class="logo-o">o<b></b></span>t</div><h1>'+br(F)+'</h1><p>Your own spot online.</p><div class="url">minidot.me</div></body>';}
+else{
 if(c==='2')document.body.outerHTML='<body class="c2"><h1>Menos mensagens.</h1><h1>Mais tempo para<br>o que você faz<br>de melhor.</h1></body>';
 if(c==='3')document.body.outerHTML='<body class="c3"><div class="logo">minid<span class="logo-o">o<b></b></span>t</div><h1>Simplificamos<br>processos.</h1><p>Your own spot online.</p><div class="url">minidot.me</div></body>';
-</script>
+}</script>
