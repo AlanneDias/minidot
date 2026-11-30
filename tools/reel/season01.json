@@ -3,7 +3,7 @@
   "common": {
     "format": "9:16, 1080x1920, ~20 s, mudo (sem faixa de áudio)",
     "rules": [
-      "Sua fisionomia em todas as personagens (referências enviadas, sem alterar o rosto)",
+      "Sua fisionomia em todas as personagens (referências enviadas, sem alterar o rosto), mantendo cabelo longo preto e as tatuagens do braço direito",
       "Nenhum som ou música",
       "Humor só por expressões, pausas e zooms",
       "Mensagens realistas em português (overlay em pós)",

@@ -67,7 +67,7 @@ async function season() {
     refs.push({ uri: `data:image/${mime};base64,${(await readFile(join(refsDir, f))).toString('base64')}`, tag: 'face' });
   }
   if (!refs.length) console.warn('! sem referências em tools/reel/refs/: o rosto NÃO será fiel.');
-  const rules = 'Photorealistic vertical 9:16 mockumentary, handheld documentary camera, natural light. @face is the main person: keep face, hair, skin tone and proportions unchanged, do not beautify. No text, logos, watermarks, captions or screens with readable text. Silent.';
+  const rules = 'Photorealistic vertical 9:16 mockumentary, handheld documentary camera, natural light. @face is the main person: keep face, long straight black hair, skin tone, proportions and ALL her tattoos (floral tattoos covering her right arm and forearm and hand) exactly as in the references; do not beautify or remove any trait. No text, logos, watermarks, captions or screens with readable text. Silent.';
   const out = join(outDir, 'season01'); await mkdir(out, { recursive: true });
   for (const ep of data.episodes) {
     if (only.length && !only.includes(ep.slug)) continue;
