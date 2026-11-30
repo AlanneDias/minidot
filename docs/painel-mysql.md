@@ -246,11 +246,36 @@ DELETE FROM sessions WHERE user_id = (SELECT id FROM users WHERE email = 'pessoa
 
 ### O que é coletado
 
-Por evento, em `site_events`: tipo (`pageview`/`click`), identificador aleatório do visitante, caminho da página (máx. 300), origem (máx. 40), dispositivo (`mobile`/`tablet`/`desktop`), canal clicado e data/hora.
+Por evento, em `site_events`: tipo (`pageview`/`click`), identificador aleatório do visitante, caminho da página (máx. 300), origem (máx. 40), dispositivo (`mobile`/`tablet`/`desktop`), canal clicado, **país, estado e cidade aproximados**, e data/hora.
 
 ### O que **não** é coletado
 
-Nome, e-mail, telefone, conteúdo de formulário, IP (não é gravado em nenhuma tabela) e nenhum identificador de pessoa.
+Nome, e-mail, telefone, conteúdo de formulário, **endereço IP** e nenhum identificador de pessoa.
+
+### Localização: como funciona sem guardar IP
+
+Esta é a decisão de privacidade mais importante do rastreamento. O IP **é** usado — não há como saber a localização sem ele — mas **nunca é persistido**:
+
+```
+visitante → /api/track → nginx resolve o IP contra base local → fastcgi_param GEO_*
+                                                                       ↓
+                                        PHP grava país/estado/cidade; o IP é descartado
+```
+
+- O módulo `libnginx-mod-http-geoip2` consulta um **arquivo local** (`/var/lib/geoip/dbip-city-lite.mmdb`, DB-IP Lite City, licença CC-BY). Nenhuma requisição sai do servidor.
+- **Nunca use API externa de geolocalização** aqui: além da latência por pageview, enviaria o IP dos visitantes dos clientes a um terceiro — transferência internacional de dado pessoal, o cenário que a LGPD trata com mais rigor.
+- Não existe coluna de IP em nenhuma tabela, e isso é verificável:
+  ```sql
+  SELECT CONCAT(TABLE_NAME,'.',COLUMN_NAME) FROM information_schema.columns
+   WHERE TABLE_SCHEMA='minidot' AND (COLUMN_NAME LIKE '%ip%' OR COLUMN_NAME LIKE '%addr%');
+  -- precisa voltar vazio
+  ```
+- O IP avaliado é o do **visitante**, não o do proxy: o `realip_module` já corrige `$remote_addr` a partir do `X-Forwarded-For` enviado por `20.20.20.245`, e o `geoip2` roda depois disso.
+- **A base devolve bairro** em algumas faixas (ex.: `Campina Grande (José Pinheiro)`). O `/track` corta o trecho entre parênteses e grava só a cidade: o bairro não agrega nada à decisão de negócio e, num site de pouco tráfego, bairro + dispositivo + horário aproxima demais de identificar uma pessoa.
+
+A base é substituída mensalmente por `/usr/local/bin/minidot-geoip-update` (cron em `/etc/cron.d/minidot-geoip`, dia 5 às 04:17). O script **valida a base nova antes de trocar** — uma base corrompida silenciaria o GeoIP sem ninguém notar.
+
+Precisão melhor é possível com a GeoLite2 da MaxMind, mas exige criar conta e uma *license key*. A DB-IP Lite foi escolhida por não exigir credencial nenhuma.
 
 ### O ponto que precisa de atenção jurídica
 
@@ -260,7 +285,9 @@ O script respeita `Do Not Track` e Global Privacy Control, e não envia nada em 
 
 **Recomendação objetiva:** trate o identificador em `localStorage` como tecnologia de armazenamento sujeita a aviso. Para o site da Minidot e os dos clientes, inclua na política de privacidade algo como:
 
-> Utilizamos estatísticas de acesso próprias da Minidot. Para contar visitantes únicos, armazenamos no seu navegador um identificador aleatório, que não permite identificá-lo e não é compartilhado. Não coletamos nome, e-mail, telefone ou endereço IP para fins estatísticos. Respeitamos os sinais "Do Not Track" e "Global Privacy Control".
+> Utilizamos estatísticas de acesso próprias da Minidot. Para contar visitantes únicos, armazenamos no seu navegador um identificador aleatório, que não permite identificá-lo e não é compartilhado. Registramos também sua **localização aproximada (país, estado e cidade)**, obtida a partir do endereço IP em consulta a uma base local — **o endereço IP não é armazenado**. Não coletamos nome, e-mail, telefone ou conteúdo de formulários. Respeitamos os sinais "Do Not Track" e "Global Privacy Control".
+
+A menção explícita à localização aproximada **é necessária**: ainda que o IP não seja guardado, a cidade derivada dele é informação sobre a pessoa e precisa ser declarada.
 
 Avalie com orientação jurídica a necessidade de banner de consentimento conforme a operação de cada cliente — a decisão depende do contexto, não só da tecnologia.
 

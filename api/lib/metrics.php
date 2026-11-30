@@ -73,7 +73,10 @@ function totals_for(string $siteId, string $start, string $end): array
  */
 function breakdown(string $siteId, string $start, string $end, string $column, string $type, ?int $limit): array
 {
-    static $permitidas = ['source' => 1, 'device' => 1, 'target' => 1, 'path' => 1];
+    static $permitidas = [
+        'source' => 1, 'device' => 1, 'target' => 1, 'path' => 1,
+        'country' => 1, 'region' => 1, 'city' => 1,
+    ];
     if (!isset($permitidas[$column])) {
         throw new InvalidArgumentException('coluna nao permitida: ' . $column);
     }
@@ -146,6 +149,11 @@ function site_metrics(string $siteId, string $from, string $to): array
         'devices'  => breakdown($siteId, $p['start'], $p['end'], 'device', 'pageview', null),
         'targets'  => breakdown($siteId, $p['start'], $p['end'], 'target', 'click',    null),
         'pages'    => breakdown($siteId, $p['start'], $p['end'], 'path',   'pageview', 8),
+        // Localizacao aproximada (ver sql/003_geoip.sql). Eventos sem
+        // resolucao ficam NULL e sao excluidos pelo breakdown().
+        'countries' => breakdown($siteId, $p['start'], $p['end'], 'country', 'pageview', 8),
+        'regions'   => breakdown($siteId, $p['start'], $p['end'], 'region',  'pageview', 8),
+        'cities'    => breakdown($siteId, $p['start'], $p['end'], 'city',    'pageview', 8),
     ];
 }
 
@@ -158,7 +166,14 @@ function admin_overview(string $from, string $to): array
                    s.plan, s.status, s.renews_at, s.tracking_key,
                    COALESCE(m.pageviews, 0) AS pageviews,
                    COALESCE(m.visitors,  0) AS visitors,
-                   COALESCE(m.clicks,    0) AS clicks
+                   COALESCE(m.clicks,    0) AS clicks,
+                   -- pais predominante no periodo; NULL se nada foi resolvido
+                   (SELECT e.country FROM site_events e
+                     WHERE e.site_id = s.id AND e.country IS NOT NULL
+                       AND e.created_at >= ? AND e.created_at < ?
+                     GROUP BY e.country
+                     ORDER BY COUNT(DISTINCT e.visitor) DESC, e.country
+                     LIMIT 1) AS top_country
               FROM sites s
               JOIN clients c ON c.id = s.client_id
               LEFT JOIN (
@@ -173,7 +188,11 @@ function admin_overview(string $from, string $to): array
              ORDER BY c.name, s.name';
 
     $st = db()->prepare($sql);
-    $st->execute(['pageview', 'pageview', 'click', $p['start'], $p['end']]);
+    // 1-2: subconsulta de top_country (aparece antes no SQL); 3-7: agregados.
+    $st->execute([
+        $p['start'], $p['end'],
+        'pageview', 'pageview', 'click', $p['start'], $p['end'],
+    ]);
 
     $out = [];
     foreach ($st->fetchAll() as $r) {

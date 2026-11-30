@@ -188,9 +188,21 @@ switch ($route) {
         $device  = (string) ($b['device'] ?? 'desktop');
         $target  = (string) ($b['target'] ?? '');
 
+        /*
+         * Localizacao aproximada: o nginx resolve o IP contra a base local
+         * (conf.d/geoip2.conf) e entrega o resultado aqui como GEO_*.
+         * So o derivado e gravado -- o IP nao vai para o banco.
+         * Vem vazio quando a base nao resolve (VPN, faixa nova).
+         */
+        $geo = static function (string $param, int $max): ?string {
+            $v = trim((string) ($_SERVER[$param] ?? ''));
+            return $v === '' ? null : mb_substr($v, 0, $max);
+        };
+
         db()->prepare(
-            'INSERT INTO site_events (id, site_id, type, visitor, path, source, device, target)
-             VALUES (NULL, ?, ?, ?, ?, ?, ?, ?)'
+            'INSERT INTO site_events
+                (id, site_id, type, visitor, path, source, device, target, country, region, city)
+             VALUES (NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         )->execute([
             $site['id'],
             $type,
@@ -199,6 +211,22 @@ switch ($route) {
             substr(strtolower(((string) ($b['source'] ?? '')) ?: 'direto'), 0, 40),
             in_array($device, $devices, true) ? $device : 'desktop',
             $type === 'click' ? (in_array($target, $targets, true) ? $target : 'outro') : null,
+            // Pais so e aceito no formato ISO alpha-2; o resto e truncado.
+            preg_match('/^[A-Za-z]{2}$/', (string) ($_SERVER['GEO_COUNTRY'] ?? ''))
+                ? strtoupper($_SERVER['GEO_COUNTRY']) : null,
+            $geo('GEO_REGION', 60),
+            // A base chega a devolver bairro: "Campina Grande (Jose Pinheiro)".
+            // Guardamos so a cidade -- o bairro nao agrega nada ao negocio e,
+            // num site de pouco trafego, bairro + dispositivo + horario
+            // aproxima demais de identificar uma pessoa.
+            (function () use ($geo): ?string {
+                $cidade = $geo('GEO_CITY', 120);
+                if ($cidade === null) {
+                    return null;
+                }
+                $cidade = trim(preg_replace('/\s*\([^)]*\)\s*$/u', '', $cidade));
+                return $cidade === '' ? null : mb_substr($cidade, 0, 80);
+            })(),
         ]);
 
         respond(204, []);

@@ -256,6 +256,9 @@ footer a:hover{text-decoration:underline}
         <section class="card"><h3>Cliques de contato <small>por canal</small></h3><ul class="bars" id="lTargets"></ul></section>
         <section class="card"><h3>Dispositivo <small>visitantes</small></h3><ul class="bars" id="lDevices"></ul></section>
         <section class="card"><h3>Páginas mais vistas <small>visualizações</small></h3><ul class="bars" id="lPages"></ul></section>
+        <section class="card"><h3>País <small>visitantes</small></h3><ul class="bars" id="lCountries"></ul></section>
+        <section class="card"><h3>Estado <small>visitantes</small></h3><ul class="bars" id="lRegions"></ul></section>
+        <section class="card"><h3>Cidade <small>visitantes</small></h3><ul class="bars" id="lCities"></ul></section>
       </div>
 
       <section class="card" id="installCard" hidden>
@@ -302,6 +305,12 @@ const $=id=>document.getElementById(id);
 const fmt=new Intl.NumberFormat('pt-BR');
 const pct=new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:1});
 const LABELS={
+  // Codigos ISO que aparecem no publico brasileiro; o resto cai no
+  // proprio codigo, que e o comportamento do bars() quando nao ha label.
+  country:{BR:'Brasil',PT:'Portugal',US:'Estados Unidos',AR:'Argentina',
+           ES:'Espanha',FR:'França',IT:'Itália',DE:'Alemanha',GB:'Reino Unido',
+           CA:'Canadá',CL:'Chile',CO:'Colômbia',MX:'México',PY:'Paraguai',
+           UY:'Uruguai',AO:'Angola',MZ:'Moçambique',JP:'Japão',CN:'China'},
   plan:{basic:'Basic',flow:'Flow',own:'Own'},
   status:{active:'Ativo',pending:'Em implantação',suspended:'Suspenso',canceled:'Cancelado'},
   billing:{mensal:'Mensal',anual:'Anual',avulso:'Avulso'},
@@ -407,6 +416,11 @@ function renderMetrics(){
   bars('lTargets',metrics.targets,'target','Nenhum clique de contato no período.');
   bars('lDevices',metrics.devices,'device','Nenhuma visita no período.');
   bars('lPages',metrics.pages,null,'Nenhuma visita no período.');
+  // Localizacao aproximada. Vem vazia enquanto a base nao resolver o IP
+  // (VPN, proxy corporativo) ou antes do GeoIP entrar no ar.
+  bars('lCountries',metrics.countries,'country','Sem localização identificada no período.');
+  bars('lRegions',metrics.regions,null,'Sem localização identificada no período.');
+  bars('lCities',metrics.cities,null,'Sem localização identificada no período.');
 }
 function bars(id,rows,dict,empty){
   const el=$(id);rows=rows||[];
@@ -454,7 +468,7 @@ function renderAdmin(rows,from,to){
   $('adminPeriod').textContent=`últimos ${state.days} dias`;
   if(!rows.length){$('adminTable').innerHTML='<p class="empty-note">Nenhum site cadastrado.</p>';return}
   const sum=k=>rows.reduce((a,r)=>a+r[k],0);
-  $('adminTable').innerHTML=`<table><thead><tr><th>Cliente</th><th>Site</th><th>Plano</th><th>Status</th><th>Renovação</th><th class="num">Visitantes</th><th class="num">Visualizações</th><th class="num">Cliques</th></tr></thead><tbody>${rows.map(r=>{const n=r.renews_at?daysUntil(r.renews_at):null;const st=r.status in LABELS.status?r.status:'active';return `<tr class="clickable" tabindex="0" data-site="${esc(r.site_id)}"><td><b>${esc(r.client)}</b></td><td>${esc(r.site)}</td><td>${esc(LABELS.plan[r.plan]||r.plan)}</td><td><span class="pill ${st}">${esc(LABELS.status[st])}</span></td><td>${r.renews_at?esc(br(r.renews_at))+(n!==null&&n<=30?` <small style="color:${n<0?'var(--bad)':'var(--warn)'};font-weight:800">${n<0?'vencido':'em '+n+'d'}</small>`:''):'—'}</td><td class="num">${fmt.format(r.visitors)}</td><td class="num">${fmt.format(r.pageviews)}</td><td class="num">${fmt.format(r.clicks)}</td></tr>`}).join('')}</tbody><tfoot><tr><th colspan="5">Total</th><th class="num">${fmt.format(sum('visitors'))}</th><th class="num">${fmt.format(sum('pageviews'))}</th><th class="num">${fmt.format(sum('clicks'))}</th></tr></tfoot></table>`;
+  $('adminTable').innerHTML=`<table><thead><tr><th>Cliente</th><th>Site</th><th>Plano</th><th>Status</th><th>Renovação</th><th>País</th><th class="num">Visitantes</th><th class="num">Visualizações</th><th class="num">Cliques</th></tr></thead><tbody>${rows.map(r=>{const n=r.renews_at?daysUntil(r.renews_at):null;const st=r.status in LABELS.status?r.status:'active';return `<tr class="clickable" tabindex="0" data-site="${esc(r.site_id)}"><td><b>${esc(r.client)}</b></td><td>${esc(r.site)}</td><td>${esc(LABELS.plan[r.plan]||r.plan)}</td><td><span class="pill ${st}">${esc(LABELS.status[st])}</span></td><td>${r.renews_at?esc(br(r.renews_at))+(n!==null&&n<=30?` <small style="color:${n<0?'var(--bad)':'var(--warn)'};font-weight:800">${n<0?'vencido':'em '+n+'d'}</small>`:''):'—'}</td><td>${esc(r.top_country?(LABELS.country[r.top_country]||r.top_country):'—')}</td><td class="num">${fmt.format(r.visitors)}</td><td class="num">${fmt.format(r.pageviews)}</td><td class="num">${fmt.format(r.clicks)}</td></tr>`}).join('')}</tbody><tfoot><tr><th colspan="6">Total</th><th class="num">${fmt.format(sum('visitors'))}</th><th class="num">${fmt.format(sum('pageviews'))}</th><th class="num">${fmt.format(sum('clicks'))}</th></tr></tfoot></table>`;
   $('adminTable').querySelectorAll('tr[data-site]').forEach(tr=>{const go=()=>{state.site=tr.dataset.site;state.view='site';$('siteSelect').value=state.site;save();syncButtons();run(load)};tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
 }
 
