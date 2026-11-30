@@ -63,6 +63,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 #say{padding:10px 20px;min-height:1.5em;font-weight:600}
 #say.err{color:var(--bad)}
 #say.ok{color:var(--ok)}
+.who{font-size:.82rem;font-weight:700;padding:4px 10px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.who.admin{color:var(--ok)}
 .hidden,[hidden]{display:none!important}
 .auth{max-width:380px;margin:12vh auto;padding:0 20px}
 .loading{opacity:.45;pointer-events:none}
@@ -94,7 +96,13 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <div id="app" hidden>
   <header class="top">
     <strong>Minidot · Administração</strong>
+    <!-- Identidade e papel sempre visiveis: duas pessoas administram, e
+         agir na conta errada e erro facil de cometer. -->
+    <span class="who admin" id="who" hidden></span>
     <span class="grow"></span>
+    <a class="small" id="painelLink" href="/painel/"
+       style="border:1px solid var(--line);border-radius:99px;padding:8px 16px;text-decoration:none">
+       Painel do cliente</a>
     <label style="margin:0;font-weight:400">
       <input type="date" id="from" style="width:auto">
     </label>
@@ -440,7 +448,10 @@ render.users=async()=>{
         <th class="num">Sessões</th><th>Último acesso</th><th>Cadastro</th><th>Ações</th></tr></thead>
       <tbody>${d.users.map(u=>`<tr>
         <td><b>${esc(u.email)}</b>${u.email_confirmed_at?'':'<br><small style="color:var(--warn)">e-mail não confirmado</small>'}</td>
-        <td>${u.is_admin?'<span class="pill active">Administrador</span>':'<small>Cliente</small>'}</td>
+        <td>${u.is_admin
+          ?'<span class="pill active">Equipe Minidot</span>'
+          :(u.vinculos?'<span class="pill">Cliente</span>'
+                      :'<small style="color:var(--warn)">Sem acesso</small>')}</td>
         <td class="num">${fmt.format(u.vinculos)}</td>
         <td class="num">${fmt.format(u.sessoes)}</td>
         <td><small>${esc(dt(u.ultimo_acesso))}</small></td>
@@ -767,6 +778,8 @@ async function boot(){
   }
 
   $('auth').hidden=true;$('app').hidden=false;
+  $('who').textContent='Equipe Minidot · '+session.email;
+  $('who').hidden=false;
   const hoje=new Date(), ini=new Date(Date.now()-29*864e5);
   const iso=d=>d.toISOString().slice(0,10);
   if(!$('to').value)$('to').value=iso(hoje);

@@ -34,6 +34,8 @@ header nav{display:flex;gap:10px;align-items:center;font-size:14px}
 .btn:hover{transform:translateY(-1px)}
 .btn:disabled{opacity:.55;cursor:wait;transform:none}
 .btn.lime{background:var(--lime);color:var(--ink)}
+.who{font-size:.82rem;font-weight:700;padding:4px 10px;border-radius:99px;border:1px solid currentColor;opacity:.75;white-space:nowrap}
+.who.admin{color:var(--lime,#9ad63a);opacity:1}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px currentColor}
 .btn.small{padding:7px 14px;font-size:13px}
 .linkbtn{background:none;border:0;padding:0;font-weight:700;text-decoration:underline;cursor:pointer}
@@ -163,6 +165,10 @@ footer a:hover{text-decoration:underline}
     <a class="logo" href="/#inicio" aria-label="Minidot início">minid<span class="logo-o">o<b aria-hidden="true"></b></span>t<small>Painel</small></a>
     <nav>
       <a class="btn ghost small" href="/">Site</a>
+      <!-- Identidade e papel: o cliente precisa saber com qual conta esta,
+           e o admin precisa de um caminho de volta para a administracao. -->
+      <span class="who" id="who" hidden></span>
+      <a class="btn ghost small" href="/admin/" id="adminLink" hidden>Administração</a>
       <button class="btn small" id="logout" type="button" hidden>Sair</button>
     </nav>
   </header>
@@ -202,9 +208,10 @@ footer a:hover{text-decoration:underline}
 
   <!-- Conta sem sites vinculados -->
   <section id="noSites" class="empty-state" hidden>
-    <h2>Quase lá!</h2>
-    <p>Sua conta foi criada, mas ainda não está ligada a um site. Avise a equipe Minidot pelo e-mail
+    <h2 id="noSitesTitle">Quase lá!</h2>
+    <p id="noSitesText">Sua conta foi criada, mas ainda não está ligada a um site. Avise a equipe Minidot pelo e-mail
       <a href="mailto:criativo@alannedias.com">criativo@alannedias.com</a> informando o e-mail desta conta.</p>
+    <p id="noSitesAdmin" hidden><a class="btn" href="/admin/">Ir para a administração</a></p>
   </section>
 
   <!-- Painel -->
@@ -352,8 +359,25 @@ async function boot(){
   if(!session){show('auth');setMode();say('Acesse sua conta para ver o painel.');return}
   if(recovering){show('newPassword');say('Defina uma nova senha.');return}
   isAdmin=s.is_admin===true;
+
+  // Diferencia o papel na propria tela: quem e admin ve o selo e o atalho
+  // para /admin/. O privilegio vem do banco (minidot_admins) via
+  // /auth/session -- esconder o botao nao protege nada, so orienta.
+  $('who').textContent=(isAdmin?'Equipe Minidot · ':'')+session.email;
+  $('who').className='who'+(isAdmin?' admin':'');
+  $('who').hidden=false;
+  $('adminLink').hidden=!isAdmin;
+
   sites=(await api('/sites')).sites||[];
-  if(!sites.length){show('noSites');say('');$('title').textContent='Bem-vindo(a)!';return}
+  if(!sites.length){
+    // Admin sem nenhum site cadastrado nao deve ser mandado a "avisar a
+    // equipe Minidot": a equipe e ele. Manda cadastrar na administracao.
+    $('noSitesTitle').textContent=isAdmin?'Nenhum site cadastrado':'Quase lá!';
+    $('noSitesText').hidden=isAdmin;
+    $('noSitesAdmin').hidden=!isAdmin;
+    show('noSites');say('');
+    $('title').textContent=isAdmin?'Administração':'Bem-vindo(a)!';
+    return}
   if(!sites.some(s=>s.id===state.site))state.site=sites[0].id;
   fillSites();$('viewSeg').hidden=!isAdmin;if(!isAdmin)state.view='site';
   show('dash');syncButtons();await load();
@@ -477,7 +501,7 @@ $('switchMode').onclick=()=>{mode=mode==='signup'?'login':'signup';setMode()};
 $('authForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);run(async()=>{const c={email:f.get('email'),password:f.get('password')};if(mode==='signup'){const r=await api('/auth/register',{body:c});say(r&&r.message?r.message:'Conta criada. Você já pode entrar.');mode='login';setMode()}else{await api('/auth/login',{body:c});await boot()}})};
 $('reset').onclick=()=>{const email=$('authForm').elements.email;if(!email.reportValidity())return;run(async()=>{const r=await api('/auth/reset-request',{body:{email:email.value}});say(r&&r.message?r.message:'Se a conta existir, enviamos as instruções.')})};
 $('newPasswordForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);run(async()=>{await api('/auth/reset',{body:{token:resetToken,password:f.get('password')}});recovering=false;resetToken='';history.replaceState(null,'',location.pathname);say('Senha alterada. Entre com a nova senha.');await boot()})};
-$('logout').onclick=()=>run(async()=>{await api('/auth/logout',{method:'POST'});session=null;sites=[];isAdmin=false;$('title').textContent='Seu espaço, em números.';$('subtitle').textContent='Acompanhe visitas, contatos e os dados do seu plano.';await boot()});
+$('logout').onclick=()=>run(async()=>{await api('/auth/logout',{method:'POST'});session=null;sites=[];isAdmin=false;$('who').hidden=true;$('adminLink').hidden=true;$('title').textContent='Seu espaço, em números.';$('subtitle').textContent='Acompanhe visitas, contatos e os dados do seu plano.';await boot()});
 $('siteSelect').onchange=e=>{state.site=e.target.value;save();run(load)};
 $('periodSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;state.days=+b.dataset.days;save();syncButtons();run(load)};
 $('viewSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;state.view=b.dataset.view;syncButtons();run(load)};
