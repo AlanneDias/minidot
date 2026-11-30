@@ -1,23 +1,26 @@
-# Reel "Manicure ≠ central de atendimento" — 9:16, 1080×1920, ~20 s, mudo
+# Reel "Manicure ≠ central de atendimento" — 9:16, 1080×1920, ~20 s, 100% mudo
 
-Cena 1 (0–10 s) é gerada no Runway com as suas referências; cenas 2–4 (10–20 s) são
-os cartões finais em `cards/` (enviados por você).
+## Roteiro definido
+- Você faz as unhas de OUTRA pessoa (duas mulheres distintas; nunca as suas próprias mãos).
+- Expressões faciais muito marcantes (revirar de olhos, sobrancelhas, descrença, exaustão).
+- Olhares diretos para a câmera, estilo The Office, com pausas constrangedoras.
+- Zoom repentino nas suas reações.
+- Mensagens insistentes no celular (overlay em pós: “Amiga, tem horário amanhã?”, “Quanto é a manutenção?”, “Você faz alongamento?”, “Me manda sua localização?”, “Ainda tem vaga no sábado?”, “???”).
+- Nenhum áudio (sem música, voz, notificação ou ruído; exportar com -an).
+- Identidade visual original aplicada separadamente (cartões em `cards/` e logo: nunca gerados por IA).
+- Solução Minidot apresentada apenas em texto, sem site, mockup ou mascote.
 
-## Regras para todos os prompts de vídeo
+## Regras para todo prompt de vídeo
 Photorealistic vertical 9:16 mockumentary, handheld documentary camera, natural light, minimalist
-nail salon. Subject = referências enviadas (rosto, cabelo, tom de pele e proporções sem alteração,
-sem embelezar), roupa preta minimalista. Duas mulheres distintas: a manicure (você) e a cliente,
-sentada à frente. Você trabalha SEMPRE nas mãos da cliente. Sem áudio, sem texto gerado, sem logo gerado.
+nail salon. Sujeito = suas referências (rosto, cabelo, tom de pele e proporções sem alteração, sem
+embelezar), roupa preta minimalista. Cliente sentada à frente. Sem texto, logo ou áudio gerados.
 
-## Takes (gerar separados, ~5 s cada, depois cortar)
-1. **0–3 s** Plano médio, handheld. Você faz as unhas da cliente. Celular na mesa; as 6 mensagens
-   (“Amiga, tem horário amanhã?” … “???”) entram uma a uma — *aplicar como overlay em pós, não no Runway*.
-   Você tenta ignorar, concentrada.
-2. **3–6 s** Mensagens aceleram. Revira os olhos, sobrancelhas erguidas, pausa o trabalho, pega o celular,
-   responde irritada (pausa constrangedora), volta às unhas da cliente.
-3. **6–8 s** Nova mensagem. Vira a cabeça devagar para a câmera: descrença e exaustão (olhar direto à lente).
-4. **8–10 s** Zoom súbito no seu rosto, silêncio cômico, congela o quadro.
+## Takes (~2–3 s cada; gerar separados e cortar)
+1. **0–2 s** Plano médio handheld: você esmaltando as unhas da cliente, concentrada. Celular na mesa acende.
+2. **2–4 s** Mensagens se acumulam; você finge ignorar, mandíbula tensa, olhar de lado para o celular.
+3. **4–6 s** Revira os olhos de forma exagerada, sobrancelhas erguidas, para o trabalho, pega o celular, digita irritada, pausa constrangedora, volta às unhas.
+4. **6–8 s** Nova mensagem. Vira a cabeça devagar para a câmera: descrença e exaustão, olhar direto.
+5. **8–10 s** Zoom súbito no rosto, silêncio cômico, congela o quadro.
 
 ## Montagem
-`./build.sh take_cena1.mp4` → take da cena 1 + 3 cartões (3 s + 3 s + 4 s), sem áudio.
-Corte seco do freeze para o lavanda (#C4B5FD).
+`./build.sh take_cena1.mp4` → cena 1 + cards/card1 (3 s) + card2 (3 s) + card3 (4 s), corte seco, sem áudio.
