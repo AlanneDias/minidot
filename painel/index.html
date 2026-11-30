@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel do cliente | Minidot</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Área do cliente Minidot: visitas, cliques de contato e dados do plano do seu site.">
+<meta name="theme-color" content="#C4B5FD">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Fredoka:wght@500;600;700&display=swap">
+<style>
+:root{--lilac:#C4B5FD;--lilac-soft:#EDE8FF;--ink:#242033;--ink-2:#514B62;--mute:#6E6880;--lime:#F9F86D;--paper:#F8F7F4;--white:#fff;--violet:#6D5BD0;--line:#E6E2EE;--good:#1F7A4D;--bad:#B3261E;--warn:#8A5A00;--r:22px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 15px/1.55 Manrope,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* topo */
+.top{background:var(--lilac)}
+header{max-width:1200px;margin:auto;padding:22px 5%;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.logo{font:700 34px/1 Fredoka,Arial,sans-serif;letter-spacing:-2px;white-space:nowrap;text-decoration:none}
+.logo-o{position:relative;display:inline-block}
+.logo .logo-o b{position:absolute;display:block;width:.235em;height:.235em;top:.055em;right:-.045em;border-radius:50%;background:var(--lime);box-shadow:0 0 0 .055em var(--lilac)}
+.logo small{font:800 11px/1 Manrope,sans-serif;letter-spacing:.16em;text-transform:uppercase;margin-left:10px;vertical-align:middle;opacity:.75}
+header nav{display:flex;gap:10px;align-items:center;font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:99px;background:var(--ink);color:#fff;padding:11px 20px;font-weight:800;cursor:pointer;text-decoration:none;transition:transform .15s,opacity .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.btn.lime{background:var(--lime);color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px currentColor}
+.btn.small{padding:7px 14px;font-size:13px}
+.linkbtn{background:none;border:0;padding:0;font-weight:700;text-decoration:underline;cursor:pointer}
+.hero{max-width:1200px;margin:auto;padding:10px 5% 34px}
+.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:800}
+.hero h1{font:600 clamp(34px,5vw,56px)/1.02 Fredoka,Arial,sans-serif;letter-spacing:-.035em;margin-top:8px}
+.hero p{margin-top:8px;max-width:640px}
+
+main{max-width:1200px;margin:auto;padding:28px 5% 70px}
+#feedback{min-height:1.4em;margin-bottom:14px;font-weight:700;color:var(--ink-2)}
+#feedback.error{color:var(--bad)}
+
+/* autenticação */
+.auth{max-width:440px;margin:10px auto 0;background:var(--white);border-radius:28px;padding:32px;box-shadow:0 14px 0 #2420330d}
+.auth h2{font:600 30px/1.1 Fredoka,sans-serif;letter-spacing:-.02em;margin-bottom:6px}
+.auth p{color:var(--ink-2);margin-bottom:18px}
+form.stack{display:grid;gap:12px}
+label{font-size:13px;font-weight:800;display:grid;gap:6px}
+input,select{width:100%;border:1.5px solid var(--line);background:var(--white);border-radius:14px;padding:12px 14px}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.auth .row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;font-size:14px}
+
+/* barra de controles */
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:22px}
+.toolbar .left,.toolbar .right{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;background:var(--white);border-radius:99px;padding:4px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.seg button{border:0;background:none;border-radius:99px;padding:7px 14px;font-weight:800;font-size:13px;cursor:pointer;color:var(--ink-2)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.site-select{min-width:240px;max-width:100%;width:auto;border-radius:99px;padding:9px 16px;font-weight:700}
+
+/* cartões */
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.card{background:var(--white);border-radius:var(--r);padding:22px;box-shadow:0 0 0 1px var(--line)}
+.card h3{font-size:15px;font-weight:800;margin-bottom:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px}
+.card h3 small{font-weight:600;color:var(--mute);font-size:12px}
+
+.plan{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(4,minmax(0,1fr));gap:18px;align-items:center;background:var(--ink);color:#fff;box-shadow:none}
+.plan .name{font:600 30px/1 Fredoka,sans-serif;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.plan .name small{font:800 11px/1 Manrope,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--lilac);display:block;width:100%;margin-bottom:6px}
+.plan dl{margin:0;min-width:0}.plan dt{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--lilac);font-weight:800}
+.plan dd{margin:4px 0 0;font-weight:700;overflow-wrap:anywhere}
+.plan a{color:var(--lime)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font:800 12px/1.6 Manrope,sans-serif;letter-spacing:0;text-transform:none}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.active{background:#E3F4EA;color:var(--good)}
+.pill.pending{background:#FFF4D6;color:var(--warn)}
+.pill.suspended,.pill.canceled{background:#FBE4E2;color:var(--bad)}
+
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi .label{font-size:13px;font-weight:800;color:var(--ink-2)}
+.kpi .value{font:600 40px/1.1 Fredoka,sans-serif;letter-spacing:-.02em;margin-top:6px}
+.kpi .delta{font-size:12px;font-weight:700;color:var(--mute);margin-top:4px}
+.kpi .delta .up{color:var(--good)}
+.kpi .delta .down{color:var(--bad)}
+.kpi .hint{font-size:12px;color:var(--mute);margin-top:2px}
+
+/* gráfico de linha */
+.chart-wrap{position:relative}
+.chart-wrap svg{display:block;width:100%;height:260px;overflow:visible}
+.chart-wrap .grid-line{stroke:var(--line);stroke-width:1}
+.chart-wrap .axis-text{fill:var(--mute);font:600 11px Manrope,sans-serif}
+.chart-wrap .area{fill:var(--violet);opacity:.12}
+.chart-wrap .line{fill:none;stroke:var(--violet);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart-wrap .cross{stroke:var(--ink);stroke-width:1;stroke-dasharray:3 3}
+.chart-wrap .dot{fill:var(--violet);stroke:var(--white);stroke-width:2}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;border-radius:12px;padding:8px 12px;font-size:12px;line-height:1.4;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-12px;box-shadow:0 6px 18px #24203333}
+.tip b{display:block;font-size:14px}
+details.table{margin-top:12px;font-size:13px}
+details.table summary{cursor:pointer;font-weight:700;color:var(--ink-2)}
+details.table .scroll{max-height:240px;overflow:auto;margin-top:8px}
+
+/* barras */
+.lists{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bars{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.bars li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:14px}
+.bars .lab{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bars .val{font-weight:800;font-variant-numeric:tabular-nums}
+.bars .val small{font-weight:600;color:var(--mute);margin-left:6px}
+.bars .track{grid-column:1/-1;height:8px;border-radius:99px;background:var(--lilac-soft);overflow:hidden}
+.bars .fill{display:block;height:100%;border-radius:4px;background:var(--violet)}
+.empty-note{color:var(--mute);font-size:14px}
+
+/* tabelas */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:800}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr.clickable{cursor:pointer}
+tbody tr.clickable:hover{background:var(--lilac-soft)}
+.table-scroll{overflow-x:auto}
+
+/* código de instalação */
+pre.code{background:var(--ink);color:var(--lime);border-radius:14px;padding:14px;overflow-x:auto;font:600 12.5px/1.5 ui-monospace,Consolas,monospace;margin:0 0 12px;white-space:pre-wrap;word-break:break-all}
+
+.empty-state{text-align:center;max-width:560px;margin:30px auto;background:var(--white);border-radius:28px;padding:36px}
+.empty-state h2{font:600 28px/1.1 Fredoka,sans-serif;margin-bottom:10px}
+.empty-state p{color:var(--ink-2)}
+
+footer{max-width:1200px;margin:auto;padding:26px 5% 40px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+footer a{text-decoration:none}
+footer a:hover{text-decoration:underline}
+
+.skeleton .value,.skeleton .bars{opacity:.35}
+
+@media (max-width:980px){
+  .plan{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .plan .name{grid-column:1/-1}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:700px){
+  header{padding:18px 5%}
+  .logo{font-size:30px}
+  .logo small{display:none}
+  .lists{grid-template-columns:1fr}
+  .kpi .value{font-size:32px}
+  .toolbar .left,.toolbar .right{width:100%}
+  .site-select{width:100%}
+  .chart-wrap svg{height:220px}
+  .card{padding:18px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="top">
+  <header>
+    <a class="logo" href="/#inicio" aria-label="Minidot início">minid<span class="logo-o">o<b aria-hidden="true"></b></span>t<small>Painel</small></a>
+    <nav>
+      <a class="btn ghost small" href="/">Site</a>
+      <button class="btn small" id="logout" type="button" hidden>Sair</button>
+    </nav>
+  </header>
+  <section class="hero">
+    <span class="eyebrow">Área do cliente</span>
+    <h1 id="title">Seu espaço, em números.</h1>
+    <p id="subtitle">Acompanhe visitas, contatos e os dados do seu plano.</p>
+  </section>
+</div>
+
+<main>
+  <p id="feedback" role="status" aria-live="polite">Conectando...</p>
+
+  <!-- Login / cadastro -->
+  <section id="auth" class="auth" hidden>
+    <h2 id="authTitle">Entrar</h2>
+    <p id="authText">Use o e-mail cadastrado com a Minidot.</p>
+    <form id="authForm" class="stack">
+      <label>E-mail<input name="email" type="email" required autocomplete="email"></label>
+      <label>Senha<input name="password" type="password" required autocomplete="current-password"></label>
+      <button class="btn lime" id="authSubmit">Entrar</button>
+    </form>
+    <div class="row">
+      <button class="linkbtn" id="switchMode" type="button">Primeiro acesso? Criar conta</button>
+      <button class="linkbtn" id="reset" type="button">Esqueci minha senha</button>
+    </div>
+  </section>
+
+  <section id="newPassword" class="auth" hidden>
+    <h2>Nova senha</h2>
+    <p>Defina uma senha com pelo menos 8 caracteres.</p>
+    <form id="newPasswordForm" class="stack">
+      <label>Nova senha<input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
+      <button class="btn lime">Salvar nova senha</button>
+    </form>
+  </section>
+
+  <!-- Conta sem sites vinculados -->
+  <section id="noSites" class="empty-state" hidden>
+    <h2>Quase lá!</h2>
+    <p>Sua conta foi criada, mas ainda não está ligada a um site. Avise a equipe Minidot pelo e-mail
+      <a href="mailto:criativo@alannedias.com">criativo@alannedias.com</a> informando o e-mail desta conta.</p>
+  </section>
+
+  <!-- Painel -->
+  <section id="dash" hidden>
+    <div class="toolbar">
+      <div class="left">
+        <div class="seg" id="viewSeg" role="group" aria-label="Visão" hidden>
+          <button type="button" data-view="site" aria-pressed="true">Site</button>
+          <button type="button" data-view="admin" aria-pressed="false">Todos os clientes</button>
+        </div>
+        <label class="sr" for="siteSelect">Site</label>
+        <select id="siteSelect" class="site-select"></select>
+      </div>
+      <div class="right">
+        <div class="seg" id="periodSeg" role="group" aria-label="Período">
+          <button type="button" data-days="7" aria-pressed="false">7 dias</button>
+          <button type="button" data-days="30" aria-pressed="true">30 dias</button>
+          <button type="button" data-days="90" aria-pressed="false">90 dias</button>
+        </div>
+        <button class="btn ghost small" id="refresh" type="button">Atualizar</button>
+      </div>
+    </div>
+
+    <!-- Visão de um site -->
+    <div id="siteView" class="grid">
+      <section class="card plan" id="planCard" aria-label="Dados do plano"></section>
+
+      <div class="grid kpis" id="kpis">
+        <article class="card kpi"><p class="label">Visitantes</p><p class="value" id="kVisitors">—</p><p class="delta" id="dVisitors"></p></article>
+        <article class="card kpi"><p class="label">Visualizações</p><p class="value" id="kPageviews">—</p><p class="delta" id="dPageviews"></p></article>
+        <article class="card kpi"><p class="label">Cliques de contato</p><p class="value" id="kClicks">—</p><p class="delta" id="dClicks"></p></article>
+        <article class="card kpi"><p class="label">Taxa de contato</p><p class="value" id="kRate">—</p><p class="hint">visitantes que clicaram em um contato</p></article>
+      </div>
+
+      <section class="card">
+        <h3><span id="chartTitle">Visitantes por dia</span>
+          <span class="seg" id="metricSeg" role="group" aria-label="Métrica do gráfico">
+            <button type="button" data-metric="visitors" aria-pressed="true">Visitantes</button>
+            <button type="button" data-metric="pageviews" aria-pressed="false">Visualizações</button>
+            <button type="button" data-metric="clicks" aria-pressed="false">Cliques</button>
+          </span>
+        </h3>
+        <div class="chart-wrap" id="chart"></div>
+        <details class="table"><summary>Ver dados em tabela</summary><div class="scroll" id="dailyTable"></div></details>
+      </section>
+
+      <div class="grid lists">
+        <section class="card"><h3>De onde vieram <small>visitantes</small></h3><ul class="bars" id="lSources"></ul></section>
+        <section class="card"><h3>Cliques de contato <small>por canal</small></h3><ul class="bars" id="lTargets"></ul></section>
+        <section class="card"><h3>Dispositivo <small>visitantes</small></h3><ul class="bars" id="lDevices"></ul></section>
+        <section class="card"><h3>Páginas mais vistas <small>visualizações</small></h3><ul class="bars" id="lPages"></ul></section>
+      </div>
+
+      <section class="card" id="installCard" hidden>
+        <h3>Código de rastreamento <small>visível só para a equipe Minidot</small></h3>
+        <pre class="code" id="snippet"></pre>
+        <button class="btn small" id="copySnippet" type="button">Copiar código</button>
+      </section>
+    </div>
+
+    <!-- Visão geral (admin) -->
+    <div id="adminView" hidden>
+      <section class="card">
+        <h3>Todos os clientes <small id="adminPeriod"></small></h3>
+        <div class="table-scroll" id="adminTable"></div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>© Minidot · Your own spot online.</span>
+  <span>Métricas sem cookies, contadas pela própria Minidot. Dúvidas: <a href="mailto:criativo@alannedias.com">criativo@alannedias.com</a></span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+'use strict';
+const SUPABASE_URL='https://pvdwqlfwzkopuyfhkdjx.supabase.co';
+const SUPABASE_KEY='sb_publishable_kx5vio99Fd90poFGfc_gjQ_eGYJNiXo';
+const TZ='America/Sao_Paulo';
+const REDIRECT=location.origin+'/painel/';
+
+const $=id=>document.getElementById(id);
+const fmt=new Intl.NumberFormat('pt-BR');
+const pct=new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:1});
+const LABELS={
+  plan:{basic:'Basic',flow:'Flow',own:'Own'},
+  status:{active:'Ativo',pending:'Em implantação',suspended:'Suspenso',canceled:'Cancelado'},
+  billing:{mensal:'Mensal',anual:'Anual',avulso:'Avulso'},
+  device:{mobile:'Celular',tablet:'Tablet',desktop:'Computador'},
+  target:{whatsapp:'WhatsApp',instagram:'Instagram',telefone:'Telefone',mapa:'Mapa / rota',email:'E-mail',outro:'Outros'},
+  source:{direto:'Acesso direto',instagram:'Instagram',facebook:'Facebook',whatsapp:'WhatsApp',google:'Google',bing:'Bing',tiktok:'TikTok',youtube:'YouTube',linkedin:'LinkedIn',x:'X (Twitter)',linktree:'Linktree',indicacao:'Indicação (Friends)'}
+};
+const METRIC={visitors:'Visitantes',pageviews:'Visualizações',clicks:'Cliques de contato'};
+
+let db,session=null,isAdmin=false,sites=[],state={site:null,days:30,view:'site',metric:'visitors'},metrics=null,mode='login',recovering=/type=recovery/.test(location.hash),busy=false;
+
+try{const s=JSON.parse(localStorage.getItem('mdot_panel')||'{}');if([7,30,90].includes(s.days))state.days=s.days;if(s.site)state.site=s.site;if(s.metric in METRIC)state.metric=s.metric}catch(e){}
+function save(){try{localStorage.setItem('mdot_panel',JSON.stringify({days:state.days,site:state.site,metric:state.metric}))}catch(e){}}
+
+function say(t,isErr){const f=$('feedback');f.textContent=t||'';f.classList.toggle('error',!!isErr)}
+function show(id){for(const x of ['auth','newPassword','noSites','dash'])$(x).hidden=x!==id}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])}
+async function run(fn){if(busy)return;busy=true;document.querySelectorAll('main button').forEach(b=>b.disabled=true);try{await fn()}catch(e){console.error(e);say(e&&e.message&&/acesso negado/.test(e.message)?'Você não tem acesso a este site.':'Não foi possível concluir. Confira seus dados ou tente novamente.',true)}finally{busy=false;document.querySelectorAll('main button').forEach(b=>b.disabled=false)}}
+
+// datas no fuso de São Paulo
+function todayISO(){return new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+function addDays(iso,n){const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+function br(iso,opt){if(!iso)return '—';return new Date(iso+'T12:00:00Z').toLocaleDateString('pt-BR',Object.assign({timeZone:'UTC'},opt||{}))}
+function daysUntil(iso){return Math.round((new Date(iso+'T12:00:00Z')-new Date(todayISO()+'T12:00:00Z'))/864e5)}
+function range(){const to=todayISO();return {from:addDays(to,-(state.days-1)),to}}
+
+function setMode(){
+  const s=mode==='signup';
+  $('authTitle').textContent=s?'Criar conta':'Entrar';
+  $('authText').textContent=s?'Crie seu acesso com o mesmo e-mail informado à Minidot.':'Use o e-mail cadastrado com a Minidot.';
+  $('authSubmit').textContent=s?'Criar conta':'Entrar';
+  $('switchMode').textContent=s?'Já tenho conta':'Primeiro acesso? Criar conta';
+  const p=$('authForm').elements.password;p.autocomplete=s?'new-password':'current-password';p.minLength=s?8:1;
+}
+
+async function boot(){
+  const {data,error}=await db.auth.getSession();if(error)throw error;
+  session=data.session;$('logout').hidden=!session;
+  if(!session){show('auth');setMode();say('Acesse sua conta para ver o painel.');return}
+  if(recovering){show('newPassword');say('Defina uma nova senha.');return}
+  const [{data:adm,error:ae},{data:list,error:le}]=await Promise.all([
+    db.rpc('is_minidot_admin'),
+    db.from('sites').select('id,name,url,plan,billing,status,started_at,renews_at,tracking_key,client_id,clients(name)').order('name')
+  ]);
+  if(ae)throw ae;if(le)throw le;
+  isAdmin=adm===true;sites=list||[];
+  if(!sites.length){show('noSites');say('');$('title').textContent='Bem-vindo(a)!';return}
+  if(!sites.some(s=>s.id===state.site))state.site=sites[0].id;
+  fillSites();$('viewSeg').hidden=!isAdmin;if(!isAdmin)state.view='site';
+  show('dash');syncButtons();await load();
+}
+
+function fillSites(){
+  const sel=$('siteSelect');
+  sel.innerHTML=sites.map(s=>`<option value="${esc(s.id)}">${esc(isAdmin&&s.clients?s.clients.name+' · '+s.name:s.name)}</option>`).join('');
+  sel.value=state.site;sel.hidden=sites.length<2&&!isAdmin;
+}
+function syncButtons(){
+  document.querySelectorAll('#periodSeg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.days===state.days)));
+  document.querySelectorAll('#viewSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===state.view)));
+  document.querySelectorAll('#metricSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.metric===state.metric)));
+  $('siteView').hidden=state.view!=='site';$('adminView').hidden=state.view!=='admin';
+  $('siteSelect').hidden=state.view!=='site'||(sites.length<2&&!isAdmin);
+}
+
+async function load(){
+  const {from,to}=range();
+  if(state.view==='admin'){
+    const {data,error}=await db.rpc('admin_overview',{p_from:from,p_to:to});if(error)throw error;
+    renderAdmin(data||[],from,to);say('Atualizado agora.');return;
+  }
+  const site=sites.find(s=>s.id===state.site);
+  $('title').textContent=site.name;
+  $('subtitle').innerHTML=`${esc(br(from,{day:'2-digit',month:'short'}))} a ${esc(br(to,{day:'2-digit',month:'short',year:'numeric'}))} · <a href="${esc(site.url)}" target="_blank" rel="noopener noreferrer">${esc(site.url.replace(/^https?:\/\//,'').replace(/\/$/,''))}</a>`;
+  renderPlan(site);
+  $('siteView').classList.add('skeleton');
+  const {data,error}=await db.rpc('site_metrics',{p_site:site.id,p_from:from,p_to:to});
+  $('siteView').classList.remove('skeleton');
+  if(error)throw error;
+  metrics=data;renderMetrics();renderInstall(site);
+  say(metrics.totals.pageviews?'Atualizado agora.':'Ainda não há visitas registradas neste período.');
+}
+
+function renderPlan(s){
+  const st=s.status in LABELS.status?s.status:'active';
+  let renew='—';
+  if(s.renews_at){const n=daysUntil(s.renews_at);renew=br(s.renews_at)+(n>=0?` <small>(em ${n} dia${n===1?'':'s'})</small>`:` <small>(vencido há ${-n} dia${n===-1?'':'s'})</small>`)}
+  $('planCard').innerHTML=`
+    <div class="name"><small>Seu plano</small>${esc(LABELS.plan[s.plan]||s.plan)} <span class="pill ${st}">${esc(LABELS.status[st])}</span></div>
+    <dl><dt>Endereço</dt><dd><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.url.replace(/^https?:\/\//,'').replace(/\/$/,''))}</a></dd></dl>
+    <dl><dt>Cobrança</dt><dd>${esc(LABELS.billing[s.billing]||'—')}</dd></dl>
+    <dl><dt>No ar desde</dt><dd>${esc(br(s.started_at))}</dd></dl>
+    <dl><dt>Renovação</dt><dd>${renew}</dd></dl>`;
+}
+
+function delta(cur,prev){
+  if(!prev)return cur?'<span>novo neste período</span>':'<span>sem dados no período anterior</span>';
+  const d=(cur-prev)/prev;if(Math.abs(d)<0.005)return '<span>igual ao período anterior</span>';
+  return `<span class="${d>0?'up':'down'}">${d>0?'▲':'▼'} ${pct.format(Math.abs(d))}</span> vs. período anterior`;
+}
+function renderMetrics(){
+  const t=metrics.totals,p=metrics.previous;
+  $('kVisitors').textContent=fmt.format(t.visitors);$('dVisitors').innerHTML=delta(t.visitors,p.visitors);
+  $('kPageviews').textContent=fmt.format(t.pageviews);$('dPageviews').innerHTML=delta(t.pageviews,p.pageviews);
+  $('kClicks').textContent=fmt.format(t.clicks);$('dClicks').innerHTML=delta(t.clicks,p.clicks);
+  $('kRate').textContent=t.visitors?pct.format(Math.min(1,t.clickers/t.visitors)):'—';
+  renderChart();renderTable();
+  bars('lSources',metrics.sources,'source','Nenhuma visita no período.');
+  bars('lTargets',metrics.targets,'target','Nenhum clique de contato no período.');
+  bars('lDevices',metrics.devices,'device','Nenhuma visita no período.');
+  bars('lPages',metrics.pages,null,'Nenhuma visita no período.');
+}
+function bars(id,rows,dict,empty){
+  const el=$(id);rows=rows||[];
+  if(!rows.length){el.innerHTML=`<li class="empty-note">${esc(empty)}</li>`;return}
+  const total=rows.reduce((a,r)=>a+r.value,0)||1,max=Math.max(...rows.map(r=>r.value))||1;
+  el.innerHTML=rows.map(r=>{const lab=dict?(LABELS[dict][r.label]||r.label):r.label;return `<li title="${esc(lab)}: ${fmt.format(r.value)}"><span class="lab">${esc(lab)}</span><span class="val">${fmt.format(r.value)}<small>${pct.format(r.value/total)}</small></span><span class="track"><span class="fill" style="width:${Math.max(2,r.value/max*100).toFixed(1)}%"></span></span></li>`}).join('');
+}
+function renderTable(){
+  const rows=metrics.daily.slice().reverse();
+  $('dailyTable').innerHTML=`<table><thead><tr><th>Dia</th><th class="num">Visitantes</th><th class="num">Visualizações</th><th class="num">Cliques</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(br(r.day,{weekday:'short',day:'2-digit',month:'2-digit'}))}</td><td class="num">${fmt.format(r.visitors)}</td><td class="num">${fmt.format(r.pageviews)}</td><td class="num">${fmt.format(r.clicks)}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function niceMax(v){if(v<=4)return 4;const p=Math.pow(10,Math.floor(Math.log10(v))),n=v/p;return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p}
+function renderChart(){
+  const wrap=$('chart'),data=metrics.daily,key=state.metric;
+  $('chartTitle').textContent=METRIC[key]+' por dia';
+  const W=Math.max(320,wrap.clientWidth||800),H=wrap.querySelector('svg')?.clientHeight||(innerWidth<700?220:260);
+  const m={t:12,r:12,b:28,l:36},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const vals=data.map(d=>d[key]),max=niceMax(Math.max(0,...vals));
+  const x=i=>m.l+(data.length<2?iw/2:i*iw/(data.length-1)),y=v=>m.t+ih-(v/max)*ih;
+  let g='';for(let k=0;k<=4;k++){const v=max*k/4,yy=y(v);g+=`<line class="grid-line" x1="${m.l}" x2="${W-m.r}" y1="${yy}" y2="${yy}"/><text class="axis-text" x="${m.l-8}" y="${yy+4}" text-anchor="end">${fmt.format(Math.round(v))}</text>`}
+  const step=Math.ceil(data.length/(W<520?4:7));let xl='';
+  data.forEach((d,i)=>{if(i%step===0||i===data.length-1&&data.length-1-(Math.floor((data.length-1)/step)*step)>=step/2)xl+=`<text class="axis-text" x="${x(i)}" y="${H-8}" text-anchor="middle">${esc(br(d.day,{day:'2-digit',month:'2-digit'}))}</text>`});
+  const pts=data.map((d,i)=>`${x(i).toFixed(1)},${y(d[key]).toFixed(1)}`);
+  const line=pts.length?'M'+pts.join('L'):'';
+  const area=pts.length?`M${x(0)},${y(0)}L${pts.join('L')}L${x(data.length-1)},${y(0)}Z`:'';
+  wrap.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(METRIC[key])} por dia no período">${g}${xl}<path class="area" d="${area}"/><path class="line" d="${line}"/><line class="cross" id="cross" y1="${m.t}" y2="${m.t+ih}" visibility="hidden"/><circle class="dot" id="cdot" r="5" visibility="hidden"/><rect id="hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/></svg><div class="tip" id="tip" hidden></div>`;
+  const svg=wrap.querySelector('svg'),hit=$('hit'),cross=$('cross'),dot=$('cdot'),tip=$('tip');
+  function at(clientX){const r=svg.getBoundingClientRect(),sx=(clientX-r.left)*W/r.width;let i=Math.round((sx-m.l)/(iw/Math.max(1,data.length-1)));i=Math.max(0,Math.min(data.length-1,i));
+    const d=data[i],px=x(i),py=y(d[key]);cross.setAttribute('x1',px);cross.setAttribute('x2',px);cross.setAttribute('visibility','visible');dot.setAttribute('cx',px);dot.setAttribute('cy',py);dot.setAttribute('visibility','visible');
+    tip.hidden=false;tip.innerHTML=`${esc(br(d.day,{weekday:'short',day:'2-digit',month:'short'}))}<b>${fmt.format(d[key])} ${esc(METRIC[key].toLowerCase())}</b>`;
+    const left=px*r.width/W,top=py*r.height/H;tip.style.left=Math.min(r.width-70,Math.max(70,left))+'px';tip.style.top=top+'px'}
+  function hide(){cross.setAttribute('visibility','hidden');dot.setAttribute('visibility','hidden');tip.hidden=true}
+  hit.addEventListener('pointermove',e=>at(e.clientX));hit.addEventListener('pointerdown',e=>at(e.clientX));hit.addEventListener('pointerleave',hide);
+}
+
+function renderInstall(site){
+  $('installCard').hidden=!isAdmin;if(!isAdmin)return;
+  $('snippet').textContent=`<script defer src="https://minidot.me/assets/track.js" data-site="${site.tracking_key}"><\/script>`;
+}
+
+function renderAdmin(rows,from,to){
+  $('title').textContent='Todos os clientes';
+  $('subtitle').textContent=`${br(from,{day:'2-digit',month:'short'})} a ${br(to,{day:'2-digit',month:'short',year:'numeric'})} · ${rows.length} site${rows.length===1?'':'s'}`;
+  $('adminPeriod').textContent=`últimos ${state.days} dias`;
+  if(!rows.length){$('adminTable').innerHTML='<p class="empty-note">Nenhum site cadastrado.</p>';return}
+  const sum=k=>rows.reduce((a,r)=>a+r[k],0);
+  $('adminTable').innerHTML=`<table><thead><tr><th>Cliente</th><th>Site</th><th>Plano</th><th>Status</th><th>Renovação</th><th class="num">Visitantes</th><th class="num">Visualizações</th><th class="num">Cliques</th></tr></thead><tbody>${rows.map(r=>{const n=r.renews_at?daysUntil(r.renews_at):null;const st=r.status in LABELS.status?r.status:'active';return `<tr class="clickable" tabindex="0" data-site="${esc(r.site_id)}"><td><b>${esc(r.client)}</b></td><td>${esc(r.site)}</td><td>${esc(LABELS.plan[r.plan]||r.plan)}</td><td><span class="pill ${st}">${esc(LABELS.status[st])}</span></td><td>${r.renews_at?esc(br(r.renews_at))+(n!==null&&n<=30?` <small style="color:${n<0?'var(--bad)':'var(--warn)'};font-weight:800">${n<0?'vencido':'em '+n+'d'}</small>`:''):'—'}</td><td class="num">${fmt.format(r.visitors)}</td><td class="num">${fmt.format(r.pageviews)}</td><td class="num">${fmt.format(r.clicks)}</td></tr>`}).join('')}</tbody><tfoot><tr><th colspan="5">Total</th><th class="num">${fmt.format(sum('visitors'))}</th><th class="num">${fmt.format(sum('pageviews'))}</th><th class="num">${fmt.format(sum('clicks'))}</th></tr></tfoot></table>`;
+  $('adminTable').querySelectorAll('tr[data-site]').forEach(tr=>{const go=()=>{state.site=tr.dataset.site;state.view='site';$('siteSelect').value=state.site;save();syncButtons();run(load)};tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+}
+
+// eventos
+$('switchMode').onclick=()=>{mode=mode==='signup'?'login':'signup';setMode()};
+$('authForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);run(async()=>{const c={email:f.get('email'),password:f.get('password')};const {data,error}=mode==='signup'?await db.auth.signUp({...c,options:{emailRedirectTo:REDIRECT}}):await db.auth.signInWithPassword(c);if(error)throw error;if(data.session){await boot()}else say('Confira seu e-mail para confirmar o cadastro e depois volte a esta página.')})};
+$('reset').onclick=()=>{const email=$('authForm').elements.email;if(!email.reportValidity())return;run(async()=>{const {error}=await db.auth.resetPasswordForEmail(email.value,{redirectTo:REDIRECT});if(error)throw error;say('Se o e-mail estiver cadastrado, você receberá um link para criar uma nova senha.')})};
+$('newPasswordForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);run(async()=>{const {error}=await db.auth.updateUser({password:f.get('password')});if(error)throw error;recovering=false;history.replaceState(null,'',location.pathname);await boot()})};
+$('logout').onclick=()=>run(async()=>{await db.auth.signOut();session=null;sites=[];isAdmin=false;$('title').textContent='Seu espaço, em números.';$('subtitle').textContent='Acompanhe visitas, contatos e os dados do seu plano.';await boot()});
+$('siteSelect').onchange=e=>{state.site=e.target.value;save();run(load)};
+$('periodSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;state.days=+b.dataset.days;save();syncButtons();run(load)};
+$('viewSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;state.view=b.dataset.view;syncButtons();run(load)};
+$('metricSeg').onclick=e=>{const b=e.target.closest('button');if(!b||!metrics)return;state.metric=b.dataset.metric;save();syncButtons();renderChart()};
+$('refresh').onclick=()=>run(load);
+$('copySnippet').onclick=async()=>{try{await navigator.clipboard.writeText($('snippet').textContent);say('Código copiado.')}catch(e){say('Selecione e copie o código manualmente.',true)}};
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(metrics&&!$('siteView').hidden)renderChart()},150)});
+
+(async()=>{try{
+  if(!window.supabase)throw Error('SDK indisponível');
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  db.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){recovering=true;setTimeout(()=>{if(!busy)run(boot)},0)}if(ev==='SIGNED_OUT'){session=null}});
+  await run(boot);
+}catch(e){console.error(e);say('Não foi possível conectar. Recarregue a página.',true)}})();
+})();
+</script>
+</body>
+</html>
