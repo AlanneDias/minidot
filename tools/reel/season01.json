@@ -35,7 +35,45 @@
         "titulo_final": "Vitrine interativa.",
         "final": "logo + Vitrine interativa. + Your own spot online. + minidot.me"
       },
-      "figurino": "top preto minimalista sem manga (o mesmo em toda a temporada)"
+      "figurino": "top preto minimalista sem manga (o mesmo em toda a temporada)",
+      "legendas": [
+        {
+          "t0": 0.3,
+          "t1": 2.2,
+          "texto": "dona de loja, 10h",
+          "estilo": "lilac"
+        },
+        {
+          "t0": 2.2,
+          "t1": 4.4,
+          "texto": "respira…",
+          "estilo": "lime"
+        },
+        {
+          "t0": 4.4,
+          "t1": 6.0,
+          "texto": "contando até 10",
+          "estilo": "ink"
+        },
+        {
+          "t0": 6.2,
+          "t1": 8.0,
+          "texto": "sorriso de atendimento",
+          "estilo": "lime"
+        },
+        {
+          "t0": 8.2,
+          "t1": 10.0,
+          "texto": "já são 6 mensagens",
+          "estilo": "ink"
+        },
+        {
+          "t0": 10.2,
+          "t1": 12.0,
+          "texto": "a cliente ainda provando",
+          "estilo": "lime"
+        }
+      ]
     },
     {
       "slug": "02-manicure",
