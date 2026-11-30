@@ -24,3 +24,18 @@ mkdir -p /var/lib/geoip
 
 As variáveis `GEO_COUNTRY`, `GEO_REGION` e `GEO_CITY` são passadas ao PHP
 pelo bloco `location ^~ /api/` do vhost `minidot`.
+
+| `minidot-deploy.sh` | `/usr/local/bin/minidot-deploy` (755) |
+
+## Deploy
+
+```bash
+sudo minidot-deploy             # reimplanta a ref publicada
+sudo minidot-deploy main        # troca de ref
+```
+
+Descarta alterações locais não versionadas (anunciando no log), valida
+`nginx -t` antes de recarregar, restaura `640` em `api/config.php` — que o
+`chmod 644` da varredura de permissões deixaria legível por qualquer
+usuário do sistema — e faz smoke test HTTP no final, saindo com erro se o
+site não responder.
