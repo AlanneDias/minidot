@@ -2,14 +2,17 @@
  * Minidot · rastreamento leve de visitas e cliques de contato.
  * Uso (antes de </body>):
  *   <script defer src="https://minidot.me/assets/track.js" data-site="CHAVE_DO_SITE"></script>
- * Sem cookies. Guarda apenas um identificador aleatório no navegador (localStorage)
- * para contar visitantes únicos. Respeita "Do Not Track" e Global Privacy Control.
+ * Nao usa cookies, mas GUARDA UM IDENTIFICADOR ALEATORIO no localStorage do
+ * navegador para contar visitantes unicos -- isso e armazenamento no dispositivo,
+ * nao "ausencia de rastreamento". Avalie aviso/consentimento conforme a LGPD.
+ * Respeita "Do Not Track" e Global Privacy Control.
  * Cliques manuais: window.minidot.track('whatsapp') ou atributo data-mdot="whatsapp".
  */
 (function () {
   'use strict';
-  var SUPABASE_URL = 'https://pvdwqlfwzkopuyfhkdjx.supabase.co';
-  var SUPABASE_KEY = 'sb_publishable_kx5vio99Fd90poFGfc_gjQ_eGYJNiXo';
+  // Endpoint proprio (MySQL). Antes era a RPC track_event do Supabase.
+  // Absoluto para funcionar a partir do dominio de cada cliente.
+  var ENDPOINT = 'https://minidot.me/api/track';
 
   var script = document.currentScript || document.querySelector('script[data-site]');
   var key = script && script.getAttribute('data-site');
@@ -71,14 +74,14 @@
 
   function send(type, target) {
     var body = JSON.stringify({
-      p_key: key, p_type: type, p_visitor: visitor,
-      p_path: (location.pathname || '/').slice(0, 300),
-      p_source: source, p_device: dev, p_target: target || null, p_host: host
+      key: key, type: type, visitor: visitor,
+      path: (location.pathname || '/').slice(0, 300),
+      source: source, device: dev, target: target || null, host: host
     });
     try {
-      fetch(SUPABASE_URL + '/rest/v1/rpc/track_event', {
+      fetch(ENDPOINT, {
         method: 'POST', keepalive: true, mode: 'cors', credentials: 'omit',
-        headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY },
+        headers: { 'Content-Type': 'application/json' },
         body: body
       }).catch(function () {});
     } catch (e) {}

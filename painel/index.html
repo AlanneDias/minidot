@@ -277,17 +277,26 @@ footer a:hover{text-decoration:underline}
 
 <footer>
   <span>© Minidot · Your own spot online.</span>
-  <span>Métricas sem cookies, contadas pela própria Minidot. Dúvidas: <a href="mailto:criativo@alannedias.com">criativo@alannedias.com</a></span>
+  <span>Métricas contadas pela própria Minidot, sem dados pessoais. Dúvidas: <a href="mailto:criativo@alannedias.com">criativo@alannedias.com</a></span>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
 'use strict';
-const SUPABASE_URL='https://pvdwqlfwzkopuyfhkdjx.supabase.co';
-const SUPABASE_KEY='sb_publishable_kx5vio99Fd90poFGfc_gjQ_eGYJNiXo';
+const API='/api';
 const TZ='America/Sao_Paulo';
-const REDIRECT=location.origin+'/painel/';
+
+// Cliente da API MySQL (substitui o SDK do Supabase). Envia e recebe JSON,
+// leva o cookie de sessao same-origin e normaliza o erro em Error.
+async function api(path,opts){
+  const o=Object.assign({credentials:'same-origin',headers:{}},opts||{});
+  if(o.body!==undefined){o.method=o.method||'POST';o.headers['Content-Type']='application/json';o.body=JSON.stringify(o.body)}
+  const r=await fetch(API+path,o);
+  if(r.status===204)return null;
+  let d=null;try{d=await r.json()}catch(err){}
+  if(!r.ok){const e=new Error(d&&d.error&&d.error.message?d.error.message:'Erro '+r.status);e.code=d&&d.error&&d.error.code;throw e}
+  return d;
+}
 
 const $=id=>document.getElementById(id);
 const fmt=new Intl.NumberFormat('pt-BR');
@@ -302,7 +311,7 @@ const LABELS={
 };
 const METRIC={visitors:'Visitantes',pageviews:'Visualizações',clicks:'Cliques de contato'};
 
-let db,session=null,isAdmin=false,sites=[],state={site:null,days:30,view:'site',metric:'visitors'},metrics=null,mode='login',recovering=/type=recovery/.test(location.hash),busy=false;
+let session=null,isAdmin=false,sites=[],state={site:null,days:30,view:'site',metric:'visitors'},metrics=null,mode='login',recovering=false,resetToken='',busy=false;
 
 try{const s=JSON.parse(localStorage.getItem('mdot_panel')||'{}');if([7,30,90].includes(s.days))state.days=s.days;if(s.site)state.site=s.site;if(s.metric in METRIC)state.metric=s.metric}catch(e){}
 function save(){try{localStorage.setItem('mdot_panel',JSON.stringify({days:state.days,site:state.site,metric:state.metric}))}catch(e){}}
@@ -329,16 +338,12 @@ function setMode(){
 }
 
 async function boot(){
-  const {data,error}=await db.auth.getSession();if(error)throw error;
-  session=data.session;$('logout').hidden=!session;
+  const s=await api('/auth/session');
+  session=s.user;$('logout').hidden=!session;
   if(!session){show('auth');setMode();say('Acesse sua conta para ver o painel.');return}
   if(recovering){show('newPassword');say('Defina uma nova senha.');return}
-  const [{data:adm,error:ae},{data:list,error:le}]=await Promise.all([
-    db.rpc('is_minidot_admin'),
-    db.from('sites').select('id,name,url,plan,billing,status,started_at,renews_at,tracking_key,client_id,clients(name)').order('name')
-  ]);
-  if(ae)throw ae;if(le)throw le;
-  isAdmin=adm===true;sites=list||[];
+  isAdmin=s.is_admin===true;
+  sites=(await api('/sites')).sites||[];
   if(!sites.length){show('noSites');say('');$('title').textContent='Bem-vindo(a)!';return}
   if(!sites.some(s=>s.id===state.site))state.site=sites[0].id;
   fillSites();$('viewSeg').hidden=!isAdmin;if(!isAdmin)state.view='site';
@@ -347,7 +352,7 @@ async function boot(){
 
 function fillSites(){
   const sel=$('siteSelect');
-  sel.innerHTML=sites.map(s=>`<option value="${esc(s.id)}">${esc(isAdmin&&s.clients?s.clients.name+' · '+s.name:s.name)}</option>`).join('');
+  sel.innerHTML=sites.map(s=>`<option value="${esc(s.id)}">${esc(isAdmin&&s.client?s.client+' · '+s.name:s.name)}</option>`).join('');
   sel.value=state.site;sel.hidden=sites.length<2&&!isAdmin;
 }
 function syncButtons(){
@@ -361,18 +366,16 @@ function syncButtons(){
 async function load(){
   const {from,to}=range();
   if(state.view==='admin'){
-    const {data,error}=await db.rpc('admin_overview',{p_from:from,p_to:to});if(error)throw error;
-    renderAdmin(data||[],from,to);say('Atualizado agora.');return;
+    const d=await api(`/admin/overview?from=${from}&to=${to}`);
+    renderAdmin(d.sites||[],from,to);say('Atualizado agora.');return;
   }
   const site=sites.find(s=>s.id===state.site);
   $('title').textContent=site.name;
   $('subtitle').innerHTML=`${esc(br(from,{day:'2-digit',month:'short'}))} a ${esc(br(to,{day:'2-digit',month:'short',year:'numeric'}))} · <a href="${esc(site.url)}" target="_blank" rel="noopener noreferrer">${esc(site.url.replace(/^https?:\/\//,'').replace(/\/$/,''))}</a>`;
   renderPlan(site);
   $('siteView').classList.add('skeleton');
-  const {data,error}=await db.rpc('site_metrics',{p_site:site.id,p_from:from,p_to:to});
-  $('siteView').classList.remove('skeleton');
-  if(error)throw error;
-  metrics=data;renderMetrics();renderInstall(site);
+  let d;try{d=await api(`/metrics?site=${encodeURIComponent(site.id)}&from=${from}&to=${to}`)}finally{$('siteView').classList.remove('skeleton')}
+  metrics=d;renderMetrics();renderInstall(site);
   say(metrics.totals.pageviews?'Atualizado agora.':'Ainda não há visitas registradas neste período.');
 }
 
@@ -457,10 +460,10 @@ function renderAdmin(rows,from,to){
 
 // eventos
 $('switchMode').onclick=()=>{mode=mode==='signup'?'login':'signup';setMode()};
-$('authForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);run(async()=>{const c={email:f.get('email'),password:f.get('password')};const {data,error}=mode==='signup'?await db.auth.signUp({...c,options:{emailRedirectTo:REDIRECT}}):await db.auth.signInWithPassword(c);if(error)throw error;if(data.session){await boot()}else say('Confira seu e-mail para confirmar o cadastro e depois volte a esta página.')})};
-$('reset').onclick=()=>{const email=$('authForm').elements.email;if(!email.reportValidity())return;run(async()=>{const {error}=await db.auth.resetPasswordForEmail(email.value,{redirectTo:REDIRECT});if(error)throw error;say('Se o e-mail estiver cadastrado, você receberá um link para criar uma nova senha.')})};
-$('newPasswordForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);run(async()=>{const {error}=await db.auth.updateUser({password:f.get('password')});if(error)throw error;recovering=false;history.replaceState(null,'',location.pathname);await boot()})};
-$('logout').onclick=()=>run(async()=>{await db.auth.signOut();session=null;sites=[];isAdmin=false;$('title').textContent='Seu espaço, em números.';$('subtitle').textContent='Acompanhe visitas, contatos e os dados do seu plano.';await boot()});
+$('authForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);run(async()=>{const c={email:f.get('email'),password:f.get('password')};if(mode==='signup'){const r=await api('/auth/register',{body:c});say(r&&r.message?r.message:'Conta criada. Você já pode entrar.');mode='login';setMode()}else{await api('/auth/login',{body:c});await boot()}})};
+$('reset').onclick=()=>{const email=$('authForm').elements.email;if(!email.reportValidity())return;run(async()=>{const r=await api('/auth/reset-request',{body:{email:email.value}});say(r&&r.message?r.message:'Se a conta existir, enviamos as instruções.')})};
+$('newPasswordForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);run(async()=>{await api('/auth/reset',{body:{token:resetToken,password:f.get('password')}});recovering=false;resetToken='';history.replaceState(null,'',location.pathname);say('Senha alterada. Entre com a nova senha.');await boot()})};
+$('logout').onclick=()=>run(async()=>{await api('/auth/logout',{method:'POST'});session=null;sites=[];isAdmin=false;$('title').textContent='Seu espaço, em números.';$('subtitle').textContent='Acompanhe visitas, contatos e os dados do seu plano.';await boot()});
 $('siteSelect').onchange=e=>{state.site=e.target.value;save();run(load)};
 $('periodSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;state.days=+b.dataset.days;save();syncButtons();run(load)};
 $('viewSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;state.view=b.dataset.view;syncButtons();run(load)};
@@ -470,9 +473,13 @@ $('copySnippet').onclick=async()=>{try{await navigator.clipboard.writeText($('sn
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(metrics&&!$('siteView').hidden)renderChart()},150)});
 
 (async()=>{try{
-  if(!window.supabase)throw Error('SDK indisponível');
-  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-  db.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){recovering=true;setTimeout(()=>{if(!busy)run(boot)},0)}if(ev==='SIGNED_OUT'){session=null}});
+  // Links de e-mail: ?confirm=<token> confirma a conta; ?reset=<token> abre o
+  // formulario de nova senha. Substitui o onAuthStateChange do SDK.
+  const q=new URLSearchParams(location.search);
+  const ct=q.get('confirm');
+  if(ct){try{await api('/auth/confirm',{body:{token:ct}});say('E-mail confirmado. Entre com sua senha.')}catch(err){say(err.message,true)}history.replaceState(null,'',location.pathname)}
+  resetToken=q.get('reset')||'';
+  if(resetToken){recovering=true;history.replaceState(null,'',location.pathname)}
   await run(boot);
 }catch(e){console.error(e);say('Não foi possível conectar. Recarregue a página.',true)}})();
 })();
