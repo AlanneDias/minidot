@@ -72,9 +72,10 @@ async function season() {
   for (const ep of data.episodes) {
     if (only.length && !only.includes(ep.slug)) continue;
     const takes = [
-      `${ep.cena}. @face works calmly and focused, phone on the table lights up repeatedly, she tries to ignore it.`,
-      `@face rolls her eyes exaggeratedly, eyebrows raised, then slowly turns her head and stares into the camera with disbelief and exhaustion, awkward pause, sudden push-in zoom on her face.`,
-    ].slice(0, test ? 1 : 2);
+      `${ep.cena}. @face concentrates on her work, a phone on the table lights up with a message, she tries to ignore it, jaw tense, side glance at the phone.`,
+      `Another message arrives. @face stops working, rolls her eyes exaggeratedly with raised eyebrows, picks up the phone, types irritated, awkward pause, puts it down and resumes working.`,
+      `Phone buzzes again. @face slowly turns her head and stares straight into the camera, deadpan, frustrated but funny, exhausted disbelief, held awkward silence, subtle sudden comedic push-in zoom on her face.`,
+    ].slice(0, test ? 1 : 3);
     for (const [i, t] of takes.entries()) {
       const file = join(out, `${ep.slug}-take${i + 1}.mp4`);
       if (await exists(file)) { console.log(`= ${file} já existe`); continue; }
