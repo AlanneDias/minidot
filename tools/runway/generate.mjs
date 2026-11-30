@@ -12,6 +12,7 @@ const outDir = join(here, '../../assets/videos');
 const args = process.argv.slice(2);
 const dry = args.includes('--dry');
 const only = args.filter(a => !a.startsWith('--'));
+const test = args.includes('--test'); // 1 take de 5 s por episódio (checa rosto gastando pouco crédito)
 const key = process.env.RUNWAY_API_KEY;
 if (!key && !dry) { console.error('Defina RUNWAY_API_KEY.'); process.exit(1); }
 
@@ -33,8 +34,9 @@ async function run(path, body) {
 }
 const exists = p => access(p).then(() => true, () => false);
 
-const series = JSON.parse(await readFile(join(here, 'series.json'), 'utf8'));
 await mkdir(outDir, { recursive: true });
+if (args.includes('--season')) { await season(); process.exit(0); }
+const series = JSON.parse(await readFile(join(here, 'series.json'), 'utf8'));
 
 for (const ep of series.episodes) {
   if (only.length && !only.includes(ep.slug)) continue;
@@ -48,4 +50,42 @@ for (const ep of series.episodes) {
   const video = await run('/image_to_video', { model: 'gen4_turbo', promptImage: image, promptText: ep.prompt, ratio: series.ratio, duration: series.duration });
   await writeFile(file, Buffer.from(await (await fetch(video)).arrayBuffer()));
   console.log(`✓ ${ep.slug} -> ${file}`);
+}
+
+// ---- Temporada 01 (tools/reel/season01.json) ----
+// Uso: RUNWAY_API_KEY=... node tools/runway/generate.mjs --season [--test] [--dry] [slug ...]
+// Referências do rosto: coloque fotos em tools/reel/refs/ (jpg/png). Nunca commitar (ver .gitignore).
+// Saída: assets/videos/season01/<slug>-take<N>.mp4 (mudo; texto/mensagens/logo entram só na edição).
+async function season() {
+  const { readdir } = await import('node:fs/promises');
+  const sdir = join(here, '../reel');
+  const data = JSON.parse(await readFile(join(sdir, 'season01.json'), 'utf8'));
+  const refsDir = join(sdir, 'refs');
+  const refs = [];
+  for (const f of (await readdir(refsDir).catch(() => [])).filter(f => /\.(jpe?g|png)$/i.test(f)).slice(0, 3)) {
+    const mime = /png$/i.test(f) ? 'png' : 'jpeg';
+    refs.push({ uri: `data:image/${mime};base64,${(await readFile(join(refsDir, f))).toString('base64')}`, tag: 'face' });
+  }
+  if (!refs.length) console.warn('! sem referências em tools/reel/refs/: o rosto NÃO será fiel.');
+  const rules = 'Photorealistic vertical 9:16 mockumentary, handheld documentary camera, natural light. @face is the main person: keep face, hair, skin tone and proportions unchanged, do not beautify. No text, logos, watermarks, captions or screens with readable text. Silent.';
+  const out = join(outDir, 'season01'); await mkdir(out, { recursive: true });
+  for (const ep of data.episodes) {
+    if (only.length && !only.includes(ep.slug)) continue;
+    const takes = [
+      `${ep.cena}. @face works calmly and focused, phone on the table lights up repeatedly, she tries to ignore it.`,
+      `@face rolls her eyes exaggeratedly, eyebrows raised, then slowly turns her head and stares into the camera with disbelief and exhaustion, awkward pause, sudden push-in zoom on her face.`,
+    ].slice(0, test ? 1 : 2);
+    for (const [i, t] of takes.entries()) {
+      const file = join(out, `${ep.slug}-take${i + 1}.mp4`);
+      if (await exists(file)) { console.log(`= ${file} já existe`); continue; }
+      const promptText = `${t} Outfit: ${ep.figurino}. ${rules}`;
+      if (dry) { console.log(`[dry] ${ep.slug} take${i + 1}: ${promptText}`); continue; }
+      console.log(`> ${ep.slug} take${i + 1}: imagem...`);
+      const image = await run('/text_to_image', { model: 'gen4_image', promptText, ratio: '720:1280', ...(refs.length && { referenceImages: refs }) });
+      console.log(`> ${ep.slug} take${i + 1}: vídeo...`);
+      const video = await run('/image_to_video', { model: 'gen4_turbo', promptImage: image, promptText: t.replaceAll('@face', 'the woman'), ratio: '720:1280', duration: 5 });
+      await writeFile(file, Buffer.from(await (await fetch(video)).arrayBuffer()));
+      console.log(`✓ ${file}`);
+    }
+  }
 }
