@@ -16,8 +16,6 @@
 <style>
 /* Apenas o que a administracao precisa alem do painel. Tudo o mais
    (cores, botoes, cards, pills, tabelas, kpis, bars) vem do painel.css. */
-#nav{flex-wrap:wrap}
-#nav button{white-space:nowrap}
 textarea{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--line);
   border-radius:14px;background:var(--white);color:var(--ink);resize:vertical}
 .form-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
@@ -26,8 +24,9 @@ textarea{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--line);
   padding:16px;margin-top:14px}
 .rowline{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
-.date{max-width:9.5rem}
 .loading{opacity:.45;pointer-events:none}
+#nav{margin-bottom:18px}
+.filtro-rotulo{font-size:13px;font-weight:800;color:var(--ink-2)}
 .stat{display:flex;justify-content:space-between;gap:12px;padding:5px 0;
   border-bottom:1px solid var(--line)}
 .stat:last-child{border-bottom:0}
@@ -74,19 +73,28 @@ textarea{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--line);
   </section>
 
   <section id="app" hidden>
+    <!-- Navegacao em linha propria: as abas sao navegacao, as datas sao
+         filtro. Competindo na mesma linha, 11 chips empurram o filtro para
+         a quebra e nenhum dos dois fica legivel. -->
+    <div class="tabs" id="nav" role="tablist" aria-label="Áreas da administração"></div>
+
     <div class="toolbar">
       <div class="left">
-        <div class="seg" id="nav" role="group" aria-label="Áreas da administração"></div>
+        <!-- O filtro so aparece nas areas que realmente usam periodo. -->
+        <span class="filtro-rotulo" id="periodoRotulo" hidden>Período</span>
       </div>
-      <div class="right">
+      <div class="right" id="periodoFiltro" hidden>
         <label class="sr" for="from">Início do período</label>
-        <input type="date" id="from" class="site-select date">
+        <input type="date" id="from" class="field">
         <label class="sr" for="to">Fim do período</label>
-        <input type="date" id="to" class="site-select date">
+        <input type="date" id="to" class="field">
         <button class="btn ghost small" id="reload" type="button">Atualizar</button>
       </div>
+      <div class="right" id="semPeriodo">
+        <button class="btn ghost small" id="reload2" type="button">Atualizar</button>
+      </div>
     </div>
-    <div id="view"></div>
+    <div id="view" role="tabpanel" tabindex="0"></div>
   </section>
 </main>
 
@@ -149,6 +157,11 @@ const fmt=new Intl.NumberFormat('pt-BR');
 const pct=new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:1});
 let area='dashboard', busy=false, session=null;
 
+/* Areas cujo conteudo depende do periodo. Nas outras o filtro de datas
+   fica escondido: exibir um controle que a tela ignora leva a pessoa a
+   mexer nele e concluir que o painel esta quebrado. */
+const COM_PERIODO=new Set(['dashboard','reports']);
+
 /* Escapa tudo que vem do banco antes de ir para innerHTML. */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>
   ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -208,9 +221,14 @@ const kpi=(rotulo,valor,dica)=>`<article class="card kpi">
 
 const pill=(classe,texto)=>`<span class="pill ${esc(classe)}">${esc(texto)}</span>`;
 
+/* Prefixo no cabecalho define o tipo da coluna: '#' numerica (alinhada a
+   direita, tabular) e '.' textual (pode quebrar linha, em vez de empurrar
+   a tabela para a rolagem horizontal). */
 const tabela=(cabecalhos,linhas,vazio)=>linhas.length
-  ? `<div class="table-scroll"><table><thead><tr>${cabecalhos.map(h=>
-      `<th${/^#/.test(h)?' class="num"':''}>${esc(h.replace(/^#/,''))}</th>`).join('')}</tr></thead>
+  ? `<div class="table-scroll"><table><thead><tr>${cabecalhos.map(h=>{
+      const cls=/^#/.test(h)?'num':(/^\./.test(h)?'wrap':'');
+      return `<th${cls?' class="'+cls+'"':''}>${esc(h.replace(/^[#.]/,''))}</th>`;
+    }).join('')}</tr></thead>
       <tbody>${linhas.join('')}</tbody></table></div>`
   : `<p class="empty-note">${esc(vazio)}</p>`;
 
@@ -281,10 +299,10 @@ render.dashboard=async()=>{
 
     <section class="card" style="margin-top:14px">
       <h3>Renovações <small>vencidas e nos próximos 30 dias</small></h3>
-      ${tabela(['Cliente','Site','Situação','Renovação','#Dias'],
+      ${tabela(['.Cliente','.Site','Situação','Renovação','#Dias'],
         (d.renovacoes||[]).map(r=>`<tr>
-          <td><b>${esc(r.client)}</b></td>
-          <td>${esc(r.site)}</td>
+          <td class="wrap"><b>${esc(r.client)}</b></td>
+          <td class="wrap">${esc(r.site)}</td>
           <td>${pill(r.status,lbl('status',r.status))}</td>
           <td>${esc(br(r.renews_at))}</td>
           <td class="num ${r.dias<0?'badline':'warnline'}">
@@ -458,15 +476,15 @@ render.users=async()=>{
   $('view').innerHTML=`
     <section class="card">
       <h3>Contas <small>criar conta não dá acesso: é o vínculo que libera</small></h3>
-      ${tabela(['E-mail','Papel','#Vínculos','#Sessões','Último acesso','Cadastro','Ações'],
+      ${tabela(['.E-mail','Papel','#Vínculos','#Sessões','Último acesso','Cadastro','.Ações'],
         d.users.map(u=>`<tr>
-          <td><b>${esc(u.email)}</b>${u.email_confirmed_at?'':'<br><small class="warnline">e-mail não confirmado</small>'}</td>
+          <td class="wrap"><b>${esc(u.email)}</b>${u.email_confirmed_at?'':'<br><small class="warnline">e-mail não confirmado</small>'}</td>
           <td>${papel(u)}</td>
           <td class="num">${fmt.format(u.vinculos)}</td>
           <td class="num">${fmt.format(u.sessoes)}</td>
           <td><small>${esc(dt(u.ultimo_acesso))}</small></td>
           <td><small>${esc(dt(u.created_at))}</small></td>
-          <td><div class="actions">
+          <td class="wrap"><div class="actions">
             <button class="btn ghost small" type="button" data-admin="${esc(u.id)}" data-email="${esc(u.email)}" data-is="${u.is_admin}">
               ${u.is_admin?'Remover da equipe':'Tornar equipe'}</button>
             <button class="btn ghost small" type="button" data-sessoes="${esc(u.id)}">Encerrar sessões</button>
@@ -570,12 +588,12 @@ render.reports=async()=>{
         <h3 style="margin:0">Por site</h3>
         <button class="btn lime small" type="button" id="csv">Exportar CSV</button>
       </div>
-      ${tabela(['Cliente','Site','Plano','Situação','Renovação','Local','#Visitantes','#Views','#Cliques','#Taxa'],
+      ${tabela(['.Cliente','.Site','Plano','Situação','Renovação','Local','#Visitantes','#Views','#Cliques','#Taxa'],
         d.linhas.map(r=>{
           const taxa=+r.visitantes?(+r.visitantes_que_clicaram/+r.visitantes):null;
           return `<tr>
-            <td><b>${esc(r.cliente)}</b></td>
-            <td>${esc(r.site)}</td>
+            <td class="wrap"><b>${esc(r.cliente)}</b></td>
+            <td class="wrap">${esc(r.site)}</td>
             <td>${esc(lbl('plan',r.plan))}</td>
             <td>${pill(r.status,lbl('status',r.status))}</td>
             <td>${esc(br(r.renews_at))}</td>
@@ -603,10 +621,10 @@ render.access=async()=>{
     <section class="card" style="margin-top:14px">
       <h3>Histórico <small>o e-mail é registrado mesmo de conta inexistente</small></h3>
       <p class="hint">É assim que se enxerga tentativa de adivinhação de usuário.</p>
-      ${tabela(['Quando','E-mail','Resultado','Local','Navegador'],
+      ${tabela(['Quando','.E-mail','Resultado','.Local','.Navegador'],
         d.acessos.map(a=>`<tr>
           <td><small>${esc(dt(a.created_at))}</small></td>
-          <td>${esc(a.email)}</td>
+          <td class="wrap">${esc(a.email)}</td>
           <td>${pill(a.resultado,lbl('resultado',a.resultado))}</td>
           <td><small>${esc([a.city,a.region,a.country?lbl('country',a.country):null].filter(Boolean).join(' · ')||'—')}</small></td>
           <td><small>${esc(String(a.user_agent||'—').slice(0,56))}</small></td></tr>`),
@@ -623,13 +641,13 @@ render.audit=async()=>{
       <h3>Ações administrativas</h3>
       <p class="hint">Com duas pessoas administrando, é o que responde “quem fez isso?”.
         O registro sobrevive à exclusão da conta.</p>
-      ${tabela(['Quando','Quem','Ação','Alvo','Detalhes'],
+      ${tabela(['Quando','.Quem','Ação','.Alvo','.Detalhes'],
         d.registros.map(r=>`<tr>
           <td><small>${esc(dt(r.created_at))}</small></td>
-          <td><small>${esc(r.user_email||'(conta removida)')}</small></td>
+          <td class="wrap"><small>${esc(r.user_email||'(conta removida)')}</small></td>
           <td>${esc(lbl('acao',r.acao))}</td>
           <td><small>${esc(String(r.alvo||'—').slice(0,34))}</small></td>
-          <td><small>${esc(r.meta?JSON.stringify(r.meta):'')}</small></td></tr>`),
+          <td class="wrap"><small>${esc(r.meta?JSON.stringify(r.meta):'')}</small></td></tr>`),
         'Nenhuma ação registrada.')}
     </section>`;
 };
@@ -792,16 +810,43 @@ render.backup=async()=>{
 
 function navegar(a){
   area=a;
-  $('nav').querySelectorAll('button').forEach(b=>
-    b.setAttribute('aria-pressed',String(b.dataset.area===a)));
+  $('nav').querySelectorAll('button').forEach(b=>{
+    const atual=b.dataset.area===a;
+    // aria-selected e o estado correto de uma aba; aria-pressed e de botao
+    // de alternancia e confunde leitor de tela aqui.
+    b.setAttribute('aria-selected',String(atual));
+    b.tabIndex=atual?0:-1;
+  });
+  const usaPeriodo=COM_PERIODO.has(a);
+  $('periodoFiltro').hidden=!usaPeriodo;
+  $('periodoRotulo').hidden=!usaPeriodo;
+  $('semPeriodo').hidden=usaPeriodo;
   try{history.replaceState(null,'','#'+a)}catch(e){}
   run(render[a]);
 }
 
 function montarNav(){
   $('nav').innerHTML=T.areas.map(([id,nome])=>
-    `<button type="button" data-area="${id}" aria-pressed="false">${esc(nome)}</button>`).join('');
-  $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>navegar(b.dataset.area));
+    `<button type="button" role="tab" data-area="${id}" aria-selected="false"
+       aria-controls="view" id="tab-${id}">${esc(nome)}</button>`).join('');
+  const abas=[...$('nav').querySelectorAll('button')];
+  abas.forEach((b,i)=>{
+    b.onclick=()=>navegar(b.dataset.area);
+    /* Navegacao por teclado da tablist. Como as abas inativas ficam com
+       tabIndex=-1 (so uma entra na ordem de tabulacao, como manda o
+       padrao), sem as setas o teclado nao alcancaria as outras. */
+    b.onkeydown=e=>{
+      const passo={ArrowRight:1,ArrowLeft:-1,ArrowDown:1,ArrowUp:-1}[e.key];
+      let destino=null;
+      if(passo)destino=abas[(i+passo+abas.length)%abas.length];
+      else if(e.key==='Home')destino=abas[0];
+      else if(e.key==='End')destino=abas[abas.length-1];
+      if(!destino)return;
+      e.preventDefault();
+      destino.focus();
+      navegar(destino.dataset.area);
+    };
+  });
 }
 
 function mostrar(qual){
@@ -857,7 +902,7 @@ $('logout').onclick=()=>run(async()=>{
   await api('/auth/logout',{method:'POST'});
   session=null;location.reload();
 });
-$('reload').onclick=()=>run(render[area]);
+$('reload').onclick=$('reload2').onclick=()=>run(render[area]);
 $('from').onchange=$('to').onchange=()=>run(render[area]);
 
 run(boot);

@@ -79,7 +79,9 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,[t
 .pill.pending{background:#FFF4D6;color:var(--warn)}
 .pill.suspended,.pill.canceled{background:#FBE4E2;color:var(--bad)}
 
-.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+/* auto-fit em vez de 4 colunas fixas: com 4 KPIs o resultado e o mesmo
+   no desktop, mas 6 (visao geral do admin) deixariam 2 orfaos. */
+.kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
 .kpi .label{font-size:13px;font-weight:800;color:var(--ink-2)}
 .kpi .value{font:600 40px/1.1 Fredoka,sans-serif;letter-spacing:-.02em;margin-top:6px}
 .kpi .delta{font-size:12px;font-weight:700;color:var(--mute);margin-top:4px}
@@ -135,12 +137,61 @@ footer a:hover{text-decoration:underline}
 
 .skeleton .value,.skeleton .bars{opacity:.35}
 
+
+/* --------------------------------------------------------------------
+   Abas de area (.tabs)
+
+   O .seg acima e um CONTROLE SEGMENTADO: capsula unica, border-radius
+   99px, feito para 2 a 3 opcoes em uma linha so. Com 11 itens ele quebra
+   em varias linhas e o raio de 99px passa a cortar os botoes das pontas
+   -- a borda arredondada "escapa" do enquadramento.
+
+   Para muitos itens o componente certo e um conjunto de chips, cada um
+   com o proprio raio. Quebra de linha fica natural, e em tela estreita
+   rola na horizontal em vez de empilhar em tres fileiras.
+   -------------------------------------------------------------------- */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0;padding:0;list-style:none}
+.tabs button{
+  border:0;background:var(--white);color:var(--ink-2);
+  box-shadow:inset 0 0 0 1.5px var(--line);
+  border-radius:99px;padding:8px 15px;
+  font:800 13px/1 Manrope,sans-serif;cursor:pointer;white-space:nowrap;
+  transition:background .15s,color .15s,box-shadow .15s;
+}
+.tabs button:hover{box-shadow:inset 0 0 0 1.5px var(--lilac);color:var(--ink)}
+.tabs button[aria-selected="true"]{
+  background:var(--ink);color:#fff;box-shadow:none;
+}
+
+/* Campo compacto, para data e numero. O .site-select tem min-width:240px
+   (certo para o seletor de site), e dois campos de data a 240px estouram
+   a toolbar. */
+.field{width:auto;min-width:0;border-radius:99px;padding:9px 14px;
+  font-weight:700;font-size:14px}
+.field[type="date"]{max-width:10.5rem}
+
+/* Area de tabela larga dentro de um card: o conteudo e mais largo que o
+   card e precisa de limite visivel, senao a rolagem parece vazamento. */
+.table-scroll{border-radius:14px;box-shadow:inset 0 0 0 1px var(--line)}
+.table-scroll table{margin:0}
+.table-scroll th:first-child,.table-scroll td:first-child{padding-left:14px}
+.table-scroll th:last-child,.table-scroll td:last-child{padding-right:14px}
+.table-scroll tr:last-child td{border-bottom:0}
+
+/* Celulas de texto longo (nome de cliente, site, URL) podem quebrar.
+   O nowrap global e bom para numeros e datas, nao para nomes. */
+td.wrap,th.wrap{white-space:normal;min-width:11rem}
+td.wrap small{overflow-wrap:anywhere}
+
 @media (max-width:980px){
   .plan{grid-template-columns:repeat(2,minmax(0,1fr))}
   .plan .name{grid-column:1/-1}
-  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:700px){
+  /* Em tela estreita 11 chips empilhariam em muitas fileiras e empurrariam
+     o conteudo para baixo da dobra; rolar na horizontal preserva o contexto. */
+  .tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;
+        scrollbar-width:thin;-webkit-overflow-scrolling:touch}
   header{padding:18px 5%}
   .logo{font-size:30px}
   .logo small{display:none}
