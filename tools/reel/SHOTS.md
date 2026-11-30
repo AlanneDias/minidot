@@ -1,7 +1,7 @@
 # Reel "Manicure ≠ central de atendimento" — 9:16, 1080×1920, ~20 s, mudo
 
 Cena 1 (0–10 s) é gerada no Runway com as suas referências; cenas 2–4 (10–20 s) são
-cartões renderizados por `cards.html` (texto real, logo original `logo.svg`, nunca gerado por IA).
+os cartões finais em `cards/` (enviados por você).
 
 ## Regras para todos os prompts de vídeo
 Photorealistic vertical 9:16 mockumentary, handheld documentary camera, natural light, minimalist
@@ -19,5 +19,5 @@ sentada à frente. Você trabalha SEMPRE nas mãos da cliente. Sem áudio, sem t
 4. **8–10 s** Zoom súbito no seu rosto, silêncio cômico, congela o quadro.
 
 ## Montagem
-`./build.sh take_cena1.mp4` → cena 1 + cartão 2 (3 s) + cartão 3 (3 s) + cartão 4 (4 s), sem áudio.
+`./build.sh take_cena1.mp4` → take da cena 1 + 3 cartões (3 s + 3 s + 4 s), sem áudio.
 Corte seco do freeze para o lavanda (#C4B5FD).
