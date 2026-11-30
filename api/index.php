@@ -244,28 +244,33 @@ switch ($route) {
 
     // ------------------------------------------------------- leitura logada
 
-    // Sites visiveis ao usuario. Substitui o SELECT com RLS em public.sites.
+    /*
+     * Sites do USUARIO, para /painel/. Substitui o SELECT com RLS em
+     * public.sites.
+     *
+     * Escopo estritamente de cliente: devolve so o que esta vinculado em
+     * client_members, inclusive para quem e da equipe Minidot. Antes um
+     * admin recebia todos os sites aqui, o que misturava as duas telas --
+     * /painel/ e do cliente, /admin/ e da ferramenta. A lista completa
+     * para a equipe vem de /admin/clients.
+     *
+     * Efeito pratico: admin sem vinculo ve "nenhum site" no painel, com um
+     * caminho para a administracao. E o correto: ele nao e cliente de
+     * ninguem.
+     */
     case 'GET /sites': {
         $user = require_user();
 
-        if (is_admin($user['id'])) {
-            $sql = 'SELECT s.id, s.name, s.url, s.plan, s.billing, s.status,
-                           s.started_at, s.renews_at, s.tracking_key, c.name AS client
-                      FROM sites s JOIN clients c ON c.id = s.client_id
-                     ORDER BY c.name, s.name';
-            $st  = db()->prepare($sql);
-            $st->execute();
-        } else {
-            $sql = 'SELECT s.id, s.name, s.url, s.plan, s.billing, s.status,
-                           s.started_at, s.renews_at, s.tracking_key, c.name AS client
-                      FROM sites s
-                      JOIN clients c        ON c.id = s.client_id
-                      JOIN client_members m ON m.client_id = s.client_id
-                     WHERE m.user_id = ?
-                     ORDER BY c.name, s.name';
-            $st  = db()->prepare($sql);
-            $st->execute([$user['id']]);
-        }
+        $st = db()->prepare(
+            'SELECT s.id, s.name, s.url, s.plan, s.billing, s.status,
+                    s.started_at, s.renews_at, s.tracking_key, c.name AS client
+               FROM sites s
+               JOIN clients c        ON c.id = s.client_id
+               JOIN client_members m ON m.client_id = s.client_id
+              WHERE m.user_id = ?
+              ORDER BY c.name, s.name'
+        );
+        $st->execute([$user['id']]);
 
         respond(200, ['sites' => $st->fetchAll()]);
     }

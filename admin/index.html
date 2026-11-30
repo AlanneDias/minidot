@@ -2,121 +2,98 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Administração | Minidot</title>
-<link rel="icon" href="/favicon.svg">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#C4B5FD">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Fredoka:wght@500;600;700&display=swap">
+<!-- Mesmo sistema visual do painel do cliente. As designers mexem em um
+     arquivo so, que vale para as duas telas. -->
+<link rel="stylesheet" href="/assets/painel.css">
 <style>
-/* Estilo deliberadamente minimo: o visual sera feito pelas designers.
-   As cores vivem em variaveis para que trocar a identidade seja editar
-   este bloco, nao cacar valor espalhado pelo arquivo. */
-:root{
-  --bg:#faf9f7; --card:#fff; --ink:#1a1a1a; --muted:#6b6b6b; --line:#e4e1dc;
-  --accent:#1a1a1a; --ok:#1d7a4d; --warn:#9a6a00; --bad:#b4232a;
-  --radius:14px; --gap:16px;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);
-     font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-a{color:inherit}
-h1,h2,h3{margin:0 0 .4em;line-height:1.25}
-h1{font-size:1.5rem}h2{font-size:1.15rem}h3{font-size:1rem}
-small{color:var(--muted)}
-button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);
-       color:var(--ink);border-radius:99px;padding:8px 16px}
-button:hover{background:var(--bg)}
-button[disabled]{opacity:.5;cursor:not-allowed}
-button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
-button.danger{color:var(--bad);border-color:var(--bad)}
-button.small{padding:4px 10px;font-size:.85rem}
-input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);
-       border-radius:8px;background:var(--card);color:var(--ink);width:100%}
-label{display:block;margin-bottom:12px;font-weight:600}
-label span{display:block;font-weight:400;color:var(--muted);font-size:.85rem;margin-top:2px}
-fieldset{border:0;padding:0;margin:0}
-
-header.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;
-     padding:14px 20px;background:var(--card);border-bottom:1px solid var(--line);
-     position:sticky;top:0;z-index:5}
-header.top .grow{flex:1}
-nav.areas{display:flex;gap:6px;flex-wrap:wrap;padding:12px 20px}
-nav.areas button[aria-current="page"]{background:var(--accent);color:#fff;border-color:var(--accent)}
-main{padding:0 20px 48px;max-width:1180px}
-.grid{display:grid;gap:var(--gap);grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
-.kpi{font-size:1.9rem;font-weight:800;line-height:1.1}
-table{width:100%;border-collapse:collapse;font-size:.92rem}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
-td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-.scroll{overflow-x:auto}
-.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.78rem;font-weight:700;
-      border:1px solid var(--line)}
-.pill.active{color:var(--ok);border-color:var(--ok)}
-.pill.pending{color:var(--warn);border-color:var(--warn)}
-.pill.suspended,.pill.canceled{color:var(--bad);border-color:var(--bad)}
-.pill.sucesso{color:var(--ok);border-color:var(--ok)}
-.pill.senha_incorreta,.pill.inexistente,.pill.nao_confirmado{color:var(--bad);border-color:var(--bad)}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.note{color:var(--muted);font-size:.9rem}
-.empty{color:var(--muted);padding:12px 0}
-#say{padding:10px 20px;min-height:1.5em;font-weight:600}
-#say.err{color:var(--bad)}
-#say.ok{color:var(--ok)}
-.who{font-size:.82rem;font-weight:700;padding:4px 10px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
-.who.admin{color:var(--ok)}
-.hidden,[hidden]{display:none!important}
-.auth{max-width:380px;margin:12vh auto;padding:0 20px}
+/* Apenas o que a administracao precisa alem do painel. Tudo o mais
+   (cores, botoes, cards, pills, tabelas, kpis, bars) vem do painel.css. */
+#nav{flex-wrap:wrap}
+#nav button{white-space:nowrap}
+textarea{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--line);
+  border-radius:14px;background:var(--white);color:var(--ink);resize:vertical}
+.form-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.card form.stack{margin-top:4px}
+.subcard{background:var(--paper);border:1px solid var(--line);border-radius:18px;
+  padding:16px;margin-top:14px}
+.rowline{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.date{max-width:9.5rem}
 .loading{opacity:.45;pointer-events:none}
-@media (prefers-color-scheme:dark){
-  :root{--bg:#141413;--card:#1e1e1c;--ink:#f0eee9;--muted:#a3a097;--line:#34332f;
-        --accent:#f0eee9;--ok:#5bbd86;--warn:#d8a43a;--bad:#e8736f}
-  button.primary{color:#141413}
-}
+.stat{display:flex;justify-content:space-between;gap:12px;padding:5px 0;
+  border-bottom:1px solid var(--line)}
+.stat:last-child{border-bottom:0}
+.warnline{color:var(--warn);font-weight:700}
+.badline{color:var(--bad);font-weight:700}
 </style>
 </head>
 <body>
 
-<!-- Login. Usa a mesma sessao do painel do cliente; o que separa o admin
-     e minidot_admins no banco, nunca a tela. -->
-<section class="auth" id="auth" hidden>
-  <h1>Administração Minidot</h1>
-  <p class="note">Acesso restrito à equipe.</p>
-  <form id="authForm">
-    <label>E-mail
-      <input name="email" type="email" required autocomplete="email">
-    </label>
-    <label>Senha
-      <input name="password" type="password" required minlength="8" autocomplete="current-password">
-    </label>
-    <button class="primary" type="submit">Entrar</button>
-  </form>
-</section>
-
-<div id="app" hidden>
-  <header class="top">
-    <strong>Minidot · Administração</strong>
-    <!-- Identidade e papel sempre visiveis: duas pessoas administram, e
-         agir na conta errada e erro facil de cometer. -->
-    <span class="who admin" id="who" hidden></span>
-    <span class="grow"></span>
-    <a class="small" id="painelLink" href="/painel/"
-       style="border:1px solid var(--line);border-radius:99px;padding:8px 16px;text-decoration:none">
-       Painel do cliente</a>
-    <label style="margin:0;font-weight:400">
-      <input type="date" id="from" style="width:auto">
-    </label>
-    <label style="margin:0;font-weight:400">
-      <input type="date" id="to" style="width:auto">
-    </label>
-    <button class="small" id="reload">Atualizar</button>
-    <button class="small" id="logout">Sair</button>
+<div class="top">
+  <header>
+    <a class="logo" href="/#inicio" aria-label="Minidot início">minid<span class="logo-o">o<b aria-hidden="true"></b></span>t<small>Admin</small></a>
+    <nav>
+      <a class="btn ghost small" href="/painel/">Painel do cliente</a>
+      <!-- Identidade e papel sempre visiveis: duas pessoas administram, e
+           agir na conta errada e erro facil de cometer. -->
+      <span class="who admin" id="who" hidden></span>
+      <button class="btn small" id="logout" type="button" hidden>Sair</button>
+    </nav>
   </header>
-
-  <nav class="areas" id="nav" aria-label="Áreas da administração"></nav>
-  <p id="say" role="status" aria-live="polite"></p>
-  <main id="view"></main>
+  <section class="hero">
+    <span class="eyebrow">Administração</span>
+    <h1 id="title">Equipe Minidot.</h1>
+    <p id="subtitle">Clientes, sites, acessos e métricas de toda a plataforma.</p>
+  </section>
 </div>
+
+<main>
+  <p id="feedback" role="status" aria-live="polite">Conectando…</p>
+
+  <!-- Login. Usa a mesma sessao do painel; o que separa o admin e a tabela
+       minidot_admins no banco, conferida em toda rota -- nunca a tela. -->
+  <section id="auth" class="auth" hidden>
+    <h2 id="authTitle">Entrar</h2>
+    <p id="authText">Acesso restrito à equipe Minidot.</p>
+    <form id="authForm" class="stack">
+      <label>E-mail<input name="email" type="email" required autocomplete="email"></label>
+      <label>Senha<input name="password" type="password" required autocomplete="current-password"></label>
+      <button class="btn lime" type="submit">Entrar</button>
+    </form>
+    <div class="row">
+      <a class="linkbtn" href="/painel/">Ir para o painel do cliente</a>
+    </div>
+  </section>
+
+  <section id="app" hidden>
+    <div class="toolbar">
+      <div class="left">
+        <div class="seg" id="nav" role="group" aria-label="Áreas da administração"></div>
+      </div>
+      <div class="right">
+        <label class="sr" for="from">Início do período</label>
+        <input type="date" id="from" class="site-select date">
+        <label class="sr" for="to">Fim do período</label>
+        <input type="date" id="to" class="site-select date">
+        <button class="btn ghost small" id="reload" type="button">Atualizar</button>
+      </div>
+    </div>
+    <div id="view"></div>
+  </section>
+</main>
+
+<footer>
+  <span>© Minidot · Your own spot online.</span>
+  <span>Administração interna. Toda ação fica registrada em Auditoria.</span>
+</footer>
 
 <script>
 (function(){
@@ -169,20 +146,21 @@ const T={
 
 const $=id=>document.getElementById(id);
 const fmt=new Intl.NumberFormat('pt-BR');
-let area='dashboard', busy=false, cache={};
+const pct=new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:1});
+let area='dashboard', busy=false, session=null;
 
 /* Escapa tudo que vem do banco antes de ir para innerHTML. */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>
   ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const br=d=>d?new Date(d+(d.length===10?'T12:00:00':'')).toLocaleDateString('pt-BR'):'—';
-const dt=d=>d?new Date(d.replace(' ','T')+'Z').toLocaleString('pt-BR'):'—';
+const br=d=>d?new Date(d+(String(d).length===10?'T12:00:00':'')).toLocaleDateString('pt-BR'):'—';
+const dt=d=>d?new Date(String(d).replace(' ','T')+'Z').toLocaleString('pt-BR'):'—';
 const lbl=(dict,v)=>v==null?'—':(T[dict]&&T[dict][v])||v;
 
-function say(msg,tipo){
-  const el=$('say');
+function say(msg,erro){
+  const el=$('feedback');
   el.textContent=msg||'';
-  el.className=tipo||'';
+  el.classList.toggle('error',!!erro);
 }
 
 async function api(path,opts){
@@ -203,27 +181,53 @@ async function api(path,opts){
   return d;
 }
 
-/* Envolve toda acao: trava reentrada, mostra erro e devolve o foco. */
+/* Envolve toda acao: trava reentrada e trata sessao expirada. */
 async function run(fn,msgOk){
   if(busy)return;
   busy=true;$('view').classList.add('loading');say('Carregando…');
   try{
     await fn();
-    say(msgOk||'',msgOk?'ok':'');
+    say(msgOk||'');
   }catch(e){
-    if(e.status===401){session=null;return boot()}
-    say(e.message,'err');
+    if(e.status===401){session=null;busy=false;$('view').classList.remove('loading');return boot()}
+    say(e.message,true);
     console.error(e);
   }finally{
     busy=false;$('view').classList.remove('loading');
   }
 }
 
-function periodo(){
-  return 'from='+encodeURIComponent($('from').value)+'&to='+encodeURIComponent($('to').value);
-}
+const periodo=()=>'from='+encodeURIComponent($('from').value)+'&to='+encodeURIComponent($('to').value);
+const confirmar=t=>window.confirm(t);
 
-function confirmar(texto){return window.confirm(texto)}
+/* Blocos reaproveitados, com as classes do painel. */
+const kpi=(rotulo,valor,dica)=>`<article class="card kpi">
+  <p class="label">${esc(rotulo)}</p>
+  <p class="value">${typeof valor==='number'?fmt.format(valor):esc(valor)}</p>
+  ${dica?`<p class="hint">${esc(dica)}</p>`:''}</article>`;
+
+const pill=(classe,texto)=>`<span class="pill ${esc(classe)}">${esc(texto)}</span>`;
+
+const tabela=(cabecalhos,linhas,vazio)=>linhas.length
+  ? `<div class="table-scroll"><table><thead><tr>${cabecalhos.map(h=>
+      `<th${/^#/.test(h)?' class="num"':''}>${esc(h.replace(/^#/,''))}</th>`).join('')}</tr></thead>
+      <tbody>${linhas.join('')}</tbody></table></div>`
+  : `<p class="empty-note">${esc(vazio)}</p>`;
+
+/* Lista com barra proporcional, igual a do painel do cliente. */
+const bars=(rows,dict,vazio)=>{
+  rows=rows||[];
+  if(!rows.length)return `<ul class="bars"><li class="empty-note">${esc(vazio)}</li></ul>`;
+  const total=rows.reduce((a,r)=>a+ +r.value,0)||1;
+  const max=Math.max(...rows.map(r=>+r.value))||1;
+  return `<ul class="bars">${rows.map(r=>{
+    const lab=dict?lbl(dict,r.label):r.label;
+    return `<li title="${esc(lab)}: ${fmt.format(r.value)}">
+      <span class="lab">${esc(lab)}</span>
+      <span class="val">${fmt.format(r.value)}<small>${pct.format(r.value/total)}</small></span>
+      <span class="track"><span class="fill" style="width:${Math.max(2,r.value/max*100).toFixed(1)}%"></span></span></li>`;
+  }).join('')}</ul>`;
+};
 
 /* ============================ areas ============================ */
 
@@ -232,142 +236,143 @@ const render={};
 render.dashboard=async()=>{
   const d=await api('/admin/dashboard?'+periodo());
   const t=d.totais, tr=d.trafego_periodo;
-  const kpi=(rotulo,valor,nota)=>`<div class="card"><small>${esc(rotulo)}</small>
-    <div class="kpi">${fmt.format(valor)}</div>${nota?`<small>${esc(nota)}</small>`:''}</div>`;
+  const logins=Object.fromEntries((d.logins_7d||[]).map(r=>[r.resultado,+r.n]));
+  const falhas=(logins.senha_incorreta||0)+(logins.inexistente||0);
 
-  const logins=Object.fromEntries((d.logins_7d||[]).map(r=>[r.resultado,r.n]));
-  const falhas=(+logins.senha_incorreta||0)+(+logins.inexistente||0);
+  $('title').textContent='Visão geral';
+  $('subtitle').textContent=br(d.periodo.from)+' a '+br(d.periodo.to)+'.';
 
   $('view').innerHTML=`
-    <h1>Visão geral</h1>
-    <p class="note">Período de ${esc(br(d.periodo.from))} a ${esc(br(d.periodo.to))}.</p>
-    <div class="grid">
-      ${kpi('Clientes',t.clientes)}
-      ${kpi('Sites',t.sites)}
-      ${kpi('Usuários',t.usuarios,t.admins+' administrador(es)')}
+    <div class="grid kpis">
+      ${kpi('Clientes',+t.clientes)}
+      ${kpi('Sites',+t.sites)}
+      ${kpi('Usuários',+t.usuarios,t.admins+' na equipe Minidot')}
       ${kpi('Visitantes no período',tr.visitors)}
-      ${kpi('Visualizações no período',tr.pageviews)}
+      ${kpi('Visualizações',tr.pageviews)}
       ${kpi('Cliques de contato',tr.clicks)}
     </div>
 
-    <div class="grid" style="margin-top:var(--gap)">
-      <div class="card">
-        <h3>Atenção</h3>
-        <ul style="margin:0;padding-left:18px">
-          <li>${fmt.format(t.sem_vinculo)} conta(s) sem vínculo a cliente — não veem nada no painel</li>
-          <li>${fmt.format(t.nao_confirmados)} conta(s) com e-mail não confirmado</li>
-          <li>${fmt.format(falhas)} tentativa(s) de login falha(s) em 7 dias</li>
-          <li>${fmt.format(t.sessoes_ativas)} sessão(ões) ativa(s)</li>
-        </ul>
-      </div>
-      <div class="card">
+    <div class="grid" style="margin-top:14px">
+      <section class="card">
+        <h3>Precisa de atenção</h3>
+        <div class="stat"><span>Contas sem vínculo</span>
+          <b class="${+t.sem_vinculo?'warnline':''}">${fmt.format(t.sem_vinculo)}</b></div>
+        <div class="stat"><span>E-mail não confirmado</span>
+          <b class="${+t.nao_confirmados?'warnline':''}">${fmt.format(t.nao_confirmados)}</b></div>
+        <div class="stat"><span>Logins falhos em 7 dias</span>
+          <b class="${falhas>5?'badline':''}">${fmt.format(falhas)}</b></div>
+        <div class="stat"><span>Sessões ativas</span><b>${fmt.format(t.sessoes_ativas)}</b></div>
+        <p class="hint">Conta sem vínculo não enxerga nada no painel — é o vínculo
+          em “Clientes e sites” que libera a visualização.</p>
+      </section>
+      <section class="card">
         <h3>Sites por situação</h3>
         ${(d.sites_por_status||[]).map(r=>
-          `<div class="row" style="justify-content:space-between">
-             <span class="pill ${esc(r.status)}">${esc(lbl('status',r.status))}</span>
-             <b>${fmt.format(r.n)}</b></div>`).join('')||'<p class="empty">—</p>'}
-      </div>
-      <div class="card">
+          `<div class="stat">${pill(r.status,lbl('status',r.status))}<b>${fmt.format(r.n)}</b></div>`
+        ).join('')||'<p class="empty-note">Nenhum site cadastrado.</p>'}
+      </section>
+      <section class="card">
         <h3>Sites por plano</h3>
         ${(d.sites_por_plano||[]).map(r=>
-          `<div class="row" style="justify-content:space-between">
-             <span>${esc(lbl('plan',r.plan))}</span><b>${fmt.format(r.n)}</b></div>`).join('')||'<p class="empty">—</p>'}
-      </div>
+          `<div class="stat"><span>${esc(lbl('plan',r.plan))}</span><b>${fmt.format(r.n)}</b></div>`
+        ).join('')||'<p class="empty-note">Nenhum site cadastrado.</p>'}
+      </section>
     </div>
 
-    <h2 style="margin-top:28px">Renovações próximas e vencidas</h2>
-    ${(d.renovacoes||[]).length?`<div class="card scroll"><table>
-      <thead><tr><th>Cliente</th><th>Site</th><th>Situação</th><th>Renovação</th><th class="num">Dias</th></tr></thead>
-      <tbody>${d.renovacoes.map(r=>`<tr>
-        <td><b>${esc(r.client)}</b></td><td>${esc(r.site)}</td>
-        <td><span class="pill ${esc(r.status)}">${esc(lbl('status',r.status))}</span></td>
-        <td>${esc(br(r.renews_at))}</td>
-        <td class="num" style="color:${r.dias<0?'var(--bad)':'var(--warn)'}">
-          ${r.dias<0?'vencido há '+(-r.dias):'em '+r.dias}</td></tr>`).join('')}
-      </tbody></table></div>`
-     :'<p class="empty">Nenhuma renovação nos próximos 30 dias.</p>'}`;
+    <section class="card" style="margin-top:14px">
+      <h3>Renovações <small>vencidas e nos próximos 30 dias</small></h3>
+      ${tabela(['Cliente','Site','Situação','Renovação','#Dias'],
+        (d.renovacoes||[]).map(r=>`<tr>
+          <td><b>${esc(r.client)}</b></td>
+          <td>${esc(r.site)}</td>
+          <td>${pill(r.status,lbl('status',r.status))}</td>
+          <td>${esc(br(r.renews_at))}</td>
+          <td class="num ${r.dias<0?'badline':'warnline'}">
+            ${r.dias<0?'vencido há '+(-r.dias)+'d':'em '+r.dias+'d'}</td></tr>`),
+        'Nenhuma renovação nos próximos 30 dias.')}
+    </section>`;
 };
 
 render.clients=async()=>{
   const d=await api('/admin/clients');
-  cache.clients=d;
   const porCliente={};
   (d.sites||[]).forEach(s=>{(porCliente[s.client_id]=porCliente[s.client_id]||[]).push(s)});
 
+  $('title').textContent='Clientes e sites';
+  $('subtitle').textContent=d.clients.length+' cliente(s), '+d.sites.length+' site(s).';
+
+  const selOpts=(vals,atual,dict)=>vals.map(v=>
+    `<option value="${esc(v)}"${v===atual?' selected':''}>${esc(v===''?'—':lbl(dict,v))}</option>`).join('');
+
   $('view').innerHTML=`
-    <div class="row" style="justify-content:space-between;align-items:end">
-      <div><h1>Clientes e sites</h1>
-      <p class="note">${d.clients.length} cliente(s), ${d.sites.length} site(s).</p></div>
-      <button class="primary" id="novoCliente">Novo cliente</button>
-    </div>
-    <form class="card" id="formCliente" hidden style="margin-bottom:var(--gap)">
-      <h3>Novo cliente e site</h3>
-      <div class="grid">
-        <label>Nome do cliente <input name="name" required minlength="2" maxlength="120"></label>
-        <label>Nome do site <input name="site_name" required minlength="2" maxlength="120"></label>
-        <label>URL <span>com https://</span><input name="url" type="url" required placeholder="https://cliente.com.br/"></label>
-        <label>Hosts autorizados <span>separados por vírgula; sem isto a coleta não registra nada</span>
-          <input name="hosts" required placeholder="cliente.com.br, www.cliente.com.br"></label>
-        <label>Plano <select name="plan">
-          <option value="basic">Basic</option><option value="flow">Flow</option><option value="own">Own</option>
-        </select></label>
-        <label>Cobrança <select name="billing">
-          <option value="">—</option><option value="mensal">Mensal</option>
-          <option value="anual">Anual</option><option value="avulso">Avulso</option>
-        </select></label>
-        <label>Situação <select name="status">
-          <option value="pending">Em implantação</option><option value="active">Ativo</option>
-        </select></label>
-        <label>Início <input name="started_at" type="date"></label>
-        <label>Renovação <input name="renews_at" type="date"></label>
-        <label>Pasta no repositório <span>só se o site for hospedado pela Minidot</span>
-          <input name="source_path" placeholder="ex: thiagoramos"></label>
+    <section class="card">
+      <div class="rowline">
+        <h3 style="margin:0">Cadastrar</h3>
+        <button class="btn lime small" id="novoCliente" type="button">Novo cliente</button>
       </div>
-      <div class="row"><button class="primary" type="submit">Criar</button>
-      <button type="button" id="cancelaCliente">Cancelar</button></div>
-    </form>
+      <form id="formCliente" class="stack" hidden style="margin-top:14px">
+        <div class="form-grid">
+          <label>Nome do cliente<input name="name" required minlength="2" maxlength="120"></label>
+          <label>Nome do site<input name="site_name" required minlength="2" maxlength="120"></label>
+          <label>URL<input name="url" type="url" required placeholder="https://cliente.com.br/"></label>
+          <label>Hosts autorizados<input name="hosts" required placeholder="cliente.com.br, www.cliente.com.br"></label>
+          <label>Plano<select name="plan">${selOpts(['basic','flow','own'],'basic','plan')}</select></label>
+          <label>Cobrança<select name="billing">${selOpts(['','mensal','anual','avulso'],'','billing')}</select></label>
+          <label>Situação<select name="status">${selOpts(['pending','active'],'pending','status')}</select></label>
+          <label>Início<input name="started_at" type="date"></label>
+          <label>Renovação<input name="renews_at" type="date"></label>
+          <label>Pasta no repositório<input name="source_path" placeholder="ex: thiagoramos"></label>
+        </div>
+        <p class="hint">Sem host autorizado a coleta não registra nada. A pasta só se
+          o site for hospedado pela Minidot, servido em <code>minidot.me/pasta/</code>.</p>
+        <div class="actions">
+          <button class="btn lime" type="submit">Criar</button>
+          <button class="btn ghost" type="button" id="cancelaCliente">Cancelar</button>
+        </div>
+      </form>
+    </section>
+
     ${d.clients.map(c=>`
-      <section class="card" style="margin-bottom:var(--gap)">
-        <div class="row" style="justify-content:space-between">
-          <div><h2 style="margin:0">${esc(c.name)}</h2>
-          <small>${c.sites} site(s) · ${c.membros} acesso(s) vinculado(s) · desde ${esc(br((c.created_at||'').slice(0,10)))}</small></div>
-          <div class="row">
-            <button class="small" data-vincular="${esc(c.id)}" data-nome="${esc(c.name)}">Vincular acesso</button>
-            <button class="small danger" data-excluir-cliente="${esc(c.id)}" data-nome="${esc(c.name)}">Excluir</button>
+      <section class="card" style="margin-top:14px">
+        <div class="rowline">
+          <div>
+            <h3 style="margin:0">${esc(c.name)}</h3>
+            <small>${c.sites} site(s) · ${c.membros} acesso(s) · desde ${esc(br(String(c.created_at).slice(0,10)))}</small>
+          </div>
+          <div class="actions">
+            <button class="btn ghost small" data-vincular="${esc(c.id)}" data-nome="${esc(c.name)}" type="button">Vincular acesso</button>
+            <button class="btn ghost small" data-excluir-cliente="${esc(c.id)}" type="button">Excluir</button>
           </div>
         </div>
         ${(porCliente[c.id]||[]).map(s=>`
-          <form class="card" data-site="${esc(s.id)}" style="margin-top:12px;background:var(--bg)">
-            <div class="row" style="justify-content:space-between">
+          <form class="subcard stack" data-site="${esc(s.id)}">
+            <div class="rowline">
               <b>${esc(s.name)}</b>
-              <span class="pill ${esc(s.status)}">${esc(lbl('status',s.status))}</span>
+              ${pill(s.status,lbl('status',s.status))}
             </div>
-            <p class="note" style="margin:4px 0 10px">
+            <p class="hint" style="margin:2px 0 0">
               <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.url)}</a>
-              · ${fmt.format(s.eventos)} evento(s) coletado(s)
-              ${s.source_path?' · hospedado aqui em <code>/'+esc(s.source_path)+'/</code>':' · hospedagem externa'}
-            </p>
-            <div class="grid">
-              <label>Plano <select name="plan">${['basic','flow','own'].map(p=>
-                `<option value="${p}"${p===s.plan?' selected':''}>${esc(lbl('plan',p))}</option>`).join('')}</select></label>
-              <label>Cobrança <select name="billing"><option value="">—</option>${['mensal','anual','avulso'].map(p=>
-                `<option value="${p}"${p===s.billing?' selected':''}>${esc(lbl('billing',p))}</option>`).join('')}</select></label>
-              <label>Situação <select name="status">${['pending','active','suspended','canceled'].map(p=>
-                `<option value="${p}"${p===s.status?' selected':''}>${esc(lbl('status',p))}</option>`).join('')}</select></label>
-              <label>Início <input name="started_at" type="date" value="${esc(s.started_at||'')}"></label>
-              <label>Renovação <input name="renews_at" type="date" value="${esc(s.renews_at||'')}"></label>
-              <label>Hosts autorizados <input name="allowed_hosts" value="${esc((s.allowed_hosts||[]).join(', '))}"></label>
+              · ${fmt.format(s.eventos)} evento(s)
+              ${s.source_path
+                ?' · hospedado aqui em <code>/'+esc(s.source_path)+'/</code>'
+                :' · hospedagem externa'}</p>
+            <div class="form-grid" style="margin-top:12px">
+              <label>Plano<select name="plan">${selOpts(['basic','flow','own'],s.plan,'plan')}</select></label>
+              <label>Cobrança<select name="billing">${selOpts(['','mensal','anual','avulso'],s.billing||'','billing')}</select></label>
+              <label>Situação<select name="status">${selOpts(['pending','active','suspended','canceled'],s.status,'status')}</select></label>
+              <label>Início<input name="started_at" type="date" value="${esc(s.started_at||'')}"></label>
+              <label>Renovação<input name="renews_at" type="date" value="${esc(s.renews_at||'')}"></label>
+              <label>Hosts autorizados<input name="allowed_hosts" value="${esc((s.allowed_hosts||[]).join(', '))}"></label>
             </div>
-            <h3>Código de rastreamento</h3>
-            <p class="note">Cole antes de <code>&lt;/body&gt;</code> no site do cliente.</p>
-            <textarea rows="2" readonly data-snippet>&lt;script defer src="https://minidot.me/assets/track.js" data-site="${esc(s.tracking_key)}"&gt;&lt;/script&gt;</textarea>
-            <div class="row" style="margin-top:10px">
-              <button class="primary small" type="submit">Salvar site</button>
-              <button class="small" type="button" data-copiar>Copiar código</button>
-              <button class="small danger" type="button" data-rekey="${esc(s.id)}">Trocar chave</button>
+            <p class="hint" style="margin-top:12px"><b>Código de rastreamento</b> — cole antes de <code>&lt;/body&gt;</code> no site do cliente.</p>
+            <pre class="code" data-snippet>&lt;script defer src="https://minidot.me/assets/track.js" data-site="${esc(s.tracking_key)}"&gt;&lt;/script&gt;</pre>
+            <div class="actions" style="margin-top:12px">
+              <button class="btn lime small" type="submit">Salvar site</button>
+              <button class="btn ghost small" type="button" data-copiar>Copiar código</button>
+              <button class="btn ghost small" type="button" data-rekey="${esc(s.id)}">Trocar chave</button>
             </div>
-          </form>`).join('')||'<p class="empty">Nenhum site cadastrado para este cliente.</p>'}
-      </section>`).join('')||'<p class="empty">Nenhum cliente cadastrado.</p>'}`;
+          </form>`).join('')||'<p class="empty-note">Nenhum site cadastrado para este cliente.</p>'}
+      </section>`).join('')||'<p class="empty-note">Nenhum cliente cadastrado.</p>'}`;
 
   $('novoCliente').onclick=()=>{$('formCliente').hidden=!$('formCliente').hidden};
   $('cancelaCliente').onclick=()=>{$('formCliente').hidden=true};
@@ -379,10 +384,10 @@ render.clients=async()=>{
       await api('/admin/clients',{body:{
         name:f.get('name'),
         site:{
-          name:f.get('site_name'), url:f.get('url'),
-          allowed_hosts:String(f.get('hosts')).split(',').map(s=>s.trim()).filter(Boolean),
-          plan:f.get('plan'), billing:f.get('billing')||null, status:f.get('status'),
-          started_at:f.get('started_at'), renews_at:f.get('renews_at'),
+          name:f.get('site_name'),url:f.get('url'),
+          allowed_hosts:String(f.get('hosts')).split(',').map(x=>x.trim()).filter(Boolean),
+          plan:f.get('plan'),billing:f.get('billing')||null,status:f.get('status'),
+          started_at:f.get('started_at'),renews_at:f.get('renews_at'),
           source_path:f.get('source_path'),
         }}});
       await render.clients();
@@ -395,42 +400,46 @@ render.clients=async()=>{
       const f=new FormData(form);
       run(async()=>{
         await api('/admin/sites/'+encodeURIComponent(form.dataset.site),{method:'PUT',body:{
-          plan:f.get('plan'), billing:f.get('billing')||null, status:f.get('status'),
-          started_at:f.get('started_at'), renews_at:f.get('renews_at'),
-          allowed_hosts:String(f.get('allowed_hosts')).split(',').map(s=>s.trim()).filter(Boolean),
+          plan:f.get('plan'),billing:f.get('billing')||null,status:f.get('status'),
+          started_at:f.get('started_at'),renews_at:f.get('renews_at'),
+          allowed_hosts:String(f.get('allowed_hosts')).split(',').map(x=>x.trim()).filter(Boolean),
         }});
         await render.clients();
       },'Site salvo.');
     };
     form.querySelector('[data-copiar]').onclick=async()=>{
-      try{await navigator.clipboard.writeText(form.querySelector('[data-snippet]').value);say('Código copiado.','ok')}
-      catch(e){say('Selecione e copie manualmente.','err')}
+      try{await navigator.clipboard.writeText(form.querySelector('[data-snippet]').textContent);say('Código copiado.')}
+      catch(e){say('Selecione e copie o código manualmente.',true)}
     };
   });
 
   $('view').querySelectorAll('[data-rekey]').forEach(b=>b.onclick=()=>{
     if(!confirmar('Trocar a chave faz o site do cliente PARAR de coletar até você atualizar o código lá. Continuar?'))return;
-    run(async()=>{const r=await api('/admin/sites/'+encodeURIComponent(b.dataset.rekey)+'/tracking-key',{method:'POST'});
-      await render.clients();say('Nova chave: '+r.tracking_key+' — '+r.aviso,'ok');});
+    run(async()=>{
+      const r=await api('/admin/sites/'+encodeURIComponent(b.dataset.rekey)+'/tracking-key',{method:'POST'});
+      await render.clients();say('Nova chave: '+r.tracking_key+'. '+r.aviso);
+    });
   });
 
   $('view').querySelectorAll('[data-vincular]').forEach(b=>b.onclick=()=>{
-    const email=window.prompt('E-mail da conta a vincular ao cliente "'+b.dataset.nome+'".\nA conta precisa já existir (criada em /painel/).');
+    const email=window.prompt('E-mail da conta a vincular a "'+b.dataset.nome+'".\nA conta precisa já existir (criada em /painel/).');
     if(!email)return;
-    run(async()=>{await api('/admin/members',{body:{client_id:b.dataset.vincular,email:email.trim()}});
-      await render.clients();},'Acesso vinculado.');
+    run(async()=>{
+      await api('/admin/members',{body:{client_id:b.dataset.vincular,email:email.trim()}});
+      await render.clients();
+    },'Acesso vinculado.');
   });
 
   $('view').querySelectorAll('[data-excluir-cliente]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.excluirCliente;
     run(async()=>{
       try{
-        await api('/admin/clients/'+encodeURIComponent(b.dataset.excluirCliente),{method:'DELETE',body:{}});
+        await api('/admin/clients/'+encodeURIComponent(id),{method:'DELETE',body:{}});
       }catch(e){
         if(e.code!=='confirm_required')throw e;
         if(!confirmar(e.message.replace('; reenvie com {"confirm":true}','')+'\n\nConfirmar?'))return say('');
-        await api('/admin/clients/'+encodeURIComponent(b.dataset.excluirCliente),{method:'DELETE',body:{confirm:true}});
-        await render.clients();
-        return say('Cliente excluído.','ok');
+        await api('/admin/clients/'+encodeURIComponent(id),{method:'DELETE',body:{confirm:true}});
+        await render.clients();return say('Cliente excluído.');
       }
       await render.clients();
     });
@@ -439,94 +448,97 @@ render.clients=async()=>{
 
 render.users=async()=>{
   const d=await api('/admin/users?limit=200');
+  $('title').textContent='Usuários';
+  $('subtitle').textContent=d.total+' conta(s).';
+
+  const papel=u=>u.is_admin
+    ? pill('active','Equipe Minidot')
+    : (u.vinculos?pill('','Cliente'):'<span class="warnline">Sem acesso</span>');
+
   $('view').innerHTML=`
-    <h1>Usuários</h1>
-    <p class="note">${d.total} conta(s). Criar conta não dá acesso a nada: é o vínculo em
-      “Clientes e sites” que libera a visualização.</p>
-    <div class="card scroll"><table>
-      <thead><tr><th>E-mail</th><th>Função</th><th class="num">Vínculos</th>
-        <th class="num">Sessões</th><th>Último acesso</th><th>Cadastro</th><th>Ações</th></tr></thead>
-      <tbody>${d.users.map(u=>`<tr>
-        <td><b>${esc(u.email)}</b>${u.email_confirmed_at?'':'<br><small style="color:var(--warn)">e-mail não confirmado</small>'}</td>
-        <td>${u.is_admin
-          ?'<span class="pill active">Equipe Minidot</span>'
-          :(u.vinculos?'<span class="pill">Cliente</span>'
-                      :'<small style="color:var(--warn)">Sem acesso</small>')}</td>
-        <td class="num">${fmt.format(u.vinculos)}</td>
-        <td class="num">${fmt.format(u.sessoes)}</td>
-        <td><small>${esc(dt(u.ultimo_acesso))}</small></td>
-        <td><small>${esc(dt(u.created_at))}</small></td>
-        <td><div class="row">
-          <button class="small" data-admin="${esc(u.id)}" data-email="${esc(u.email)}" data-is="${u.is_admin}">
-            ${u.is_admin?'Remover admin':'Tornar admin'}</button>
-          <button class="small" data-sessoes="${esc(u.id)}">Encerrar sessões</button>
-          ${u.email_confirmed_at?'':`<button class="small" data-verif="${esc(u.id)}">Confirmar e-mail</button>`}
-          <button class="small danger" data-excluir="${esc(u.id)}" data-email="${esc(u.email)}">Excluir</button>
-        </div></td></tr>`).join('')}
-      </tbody></table></div>`;
+    <section class="card">
+      <h3>Contas <small>criar conta não dá acesso: é o vínculo que libera</small></h3>
+      ${tabela(['E-mail','Papel','#Vínculos','#Sessões','Último acesso','Cadastro','Ações'],
+        d.users.map(u=>`<tr>
+          <td><b>${esc(u.email)}</b>${u.email_confirmed_at?'':'<br><small class="warnline">e-mail não confirmado</small>'}</td>
+          <td>${papel(u)}</td>
+          <td class="num">${fmt.format(u.vinculos)}</td>
+          <td class="num">${fmt.format(u.sessoes)}</td>
+          <td><small>${esc(dt(u.ultimo_acesso))}</small></td>
+          <td><small>${esc(dt(u.created_at))}</small></td>
+          <td><div class="actions">
+            <button class="btn ghost small" type="button" data-admin="${esc(u.id)}" data-email="${esc(u.email)}" data-is="${u.is_admin}">
+              ${u.is_admin?'Remover da equipe':'Tornar equipe'}</button>
+            <button class="btn ghost small" type="button" data-sessoes="${esc(u.id)}">Encerrar sessões</button>
+            ${u.email_confirmed_at?'':`<button class="btn ghost small" type="button" data-verif="${esc(u.id)}">Confirmar e-mail</button>`}
+            <button class="btn ghost small" type="button" data-excluir="${esc(u.id)}" data-email="${esc(u.email)}">Excluir</button>
+          </div></td></tr>`),
+        'Nenhuma conta cadastrada.')}
+    </section>`;
 
   $('view').querySelectorAll('[data-admin]').forEach(b=>b.onclick=()=>{
-    const acao=b.dataset.is==='true'?'remover o privilégio de administrador de':'tornar administrador';
-    if(!confirmar('Confirma '+acao+' '+b.dataset.email+'?'))return;
-    run(async()=>{await api('/admin/users/'+encodeURIComponent(b.dataset.admin)+'/admin',{method:'POST'});
-      await render.users();},'Função alterada.');
+    const acao=b.dataset.is==='true'?'remover da equipe Minidot':'tornar equipe Minidot';
+    if(!confirmar('Confirma '+acao+' a conta '+b.dataset.email+'?'))return;
+    run(async()=>{
+      await api('/admin/users/'+encodeURIComponent(b.dataset.admin)+'/admin',{method:'POST'});
+      await render.users();
+    },'Papel alterado.');
   });
   $('view').querySelectorAll('[data-sessoes]').forEach(b=>b.onclick=()=>run(async()=>{
     const r=await api('/admin/users/'+encodeURIComponent(b.dataset.sessoes)+'/sessions',{method:'POST'});
-    await render.users();say(r.encerradas+' sessão(ões) encerrada(s).','ok');
+    await render.users();say(r.encerradas+' sessão(ões) encerrada(s).');
   }));
   $('view').querySelectorAll('[data-verif]').forEach(b=>b.onclick=()=>run(async()=>{
     const r=await api('/admin/users/'+encodeURIComponent(b.dataset.verif)+'/verification',{method:'POST'});
-    await render.users();say(r.message,'ok');
+    await render.users();say(r.message);
   }));
   $('view').querySelectorAll('[data-excluir]').forEach(b=>b.onclick=()=>{
-    if(!confirmar('Excluir '+b.dataset.email+'? As sessões e vínculos vão com ela. O histórico de auditoria permanece.'))return;
-    run(async()=>{await api('/admin/users/'+encodeURIComponent(b.dataset.excluir),{method:'DELETE'});
-      await render.users();},'Usuário excluído.');
+    if(!confirmar('Excluir '+b.dataset.email+'?\nSessões e vínculos vão com ela. O histórico de auditoria permanece.'))return;
+    run(async()=>{
+      await api('/admin/users/'+encodeURIComponent(b.dataset.excluir),{method:'DELETE'});
+      await render.users();
+    },'Usuário excluído.');
   });
 };
 
 render.traffic=async()=>{
   const d=await api('/admin/traffic');
-  const b=d.base, cob=d.cobertura||{};
-  const com=+cob.com_local||0, sem=+cob.sem_local||0, tot=com+sem;
-  const lista=(titulo,rows,dict)=>`<div class="card"><h3>${esc(titulo)}</h3>
-    ${(rows||[]).length?rows.map(r=>`<div class="row" style="justify-content:space-between">
-      <span>${esc(dict?lbl(dict,r.label):r.label)}</span><b>${fmt.format(r.value)}</b></div>`).join('')
-     :'<p class="empty">Sem dados nos últimos 30 dias.</p>'}</div>`;
+  const b=d.base,cob=d.cobertura||{};
+  const com=+cob.com_local||0,sem=+cob.sem_local||0,tot=com+sem;
+
+  $('title').textContent='Tráfego';
+  $('subtitle').textContent='Localização aproximada dos visitantes, últimos 30 dias.';
 
   $('view').innerHTML=`
-    <h1>Tráfego</h1>
-    <p class="note">Localização aproximada dos visitantes, dos últimos 30 dias.
-      O endereço IP <b>não é armazenado</b>: ele é resolvido em base local e descartado.</p>
-
-    <div class="card">
+    <section class="card">
       <h3>Base de geolocalização</h3>
       <p>${b.existe
-        ? `${esc(b.fonte)} · ${(b.tamanho/1048576).toFixed(0)} MB · atualizada em ${esc(dt(b.atualizada))}
-           ${b.dias>40?'<b style="color:var(--warn)"> (há '+b.dias+' dias — convém atualizar)</b>':' ('+b.dias+' dia(s))'}`
-        : '<b style="color:var(--bad)">Base ausente: a localização não será registrada.</b>'}</p>
-      <p class="note">Resolvidos: <b>${fmt.format(com)}</b> de ${fmt.format(tot)} evento(s)
-        ${tot?'('+Math.round(com/tot*100)+'%)':''}. Eventos sem localização vêm de VPN,
-        proxy corporativo, faixa nova ou de antes do GeoIP entrar no ar.</p>
-      <div class="row">
-        <button class="primary" id="atualizarBase"${b.pedido_pendente?' disabled':''}>
+        ? esc(b.fonte)+' · '+(b.tamanho/1048576).toFixed(0)+' MB · atualizada em '+esc(dt(b.atualizada))
+          +(b.dias>40?' <span class="warnline">(há '+b.dias+' dias — convém atualizar)</span>':' ('+b.dias+'d)')
+        : '<span class="badline">Base ausente: a localização não será registrada.</span>'}</p>
+      <div class="stat"><span>Eventos com localização resolvida</span>
+        <b>${fmt.format(com)} de ${fmt.format(tot)}${tot?' ('+Math.round(com/tot*100)+'%)':''}</b></div>
+      <p class="hint">O endereço IP <b>não é armazenado</b>: é resolvido numa base local e
+        descartado. Eventos sem localização vêm de VPN, proxy corporativo, faixa nova
+        ou de antes do GeoIP entrar no ar.</p>
+      <div class="actions" style="margin-top:12px">
+        <button class="btn lime small" type="button" id="atualizarBase"${b.pedido_pendente?' disabled':''}>
           ${b.pedido_pendente?'Atualização já solicitada':'Atualizar base agora'}</button>
-        <button class="danger" id="zerarTrafego">Zerar histórico de tráfego</button>
+        <button class="btn ghost small" type="button" id="zerarTrafego">Zerar histórico</button>
       </div>
-      <p class="note">A atualização é executada por um processo com privilégio de
-        administrador do sistema, em até 5 minutos — o painel apenas registra o pedido.</p>
-    </div>
+      <p class="hint">A atualização roda num processo com privilégio de administrador do
+        sistema, em até 5 minutos — o painel apenas registra o pedido.</p>
+    </section>
 
-    <div class="grid" style="margin-top:var(--gap)">
-      ${lista('Países',d.paises,'country')}
-      ${lista('Estados',d.estados)}
-      ${lista('Cidades',d.cidades)}
+    <div class="grid" style="margin-top:14px">
+      <section class="card"><h3>Países <small>visitantes</small></h3>${bars(d.paises,'country','Sem dados em 30 dias.')}</section>
+      <section class="card"><h3>Estados <small>visitantes</small></h3>${bars(d.estados,null,'Sem dados em 30 dias.')}</section>
+      <section class="card"><h3>Cidades <small>visitantes</small></h3>${bars(d.cidades,null,'Sem dados em 30 dias.')}</section>
     </div>`;
 
   $('atualizarBase').onclick=()=>run(async()=>{
     const r=await api('/admin/traffic/update-base',{method:'POST'});
-    await render.traffic();say(r.message,'ok');
+    await render.traffic();say(r.message);
   });
   $('zerarTrafego').onclick=()=>run(async()=>{
     try{await api('/admin/traffic',{method:'DELETE',body:{}})}
@@ -534,7 +546,7 @@ render.traffic=async()=>{
       if(e.code!=='confirm_required')throw e;
       if(!confirmar(e.message.replace('; reenvie com {"confirm":true}','')+'\n\nConfirmar?'))return say('');
       const r=await api('/admin/traffic',{method:'DELETE',body:{confirm:true}});
-      await render.traffic();return say(r.apagados+' evento(s) apagado(s).','ok');
+      await render.traffic();return say(r.apagados+' evento(s) apagado(s).');
     }
     await render.traffic();
   });
@@ -543,118 +555,138 @@ render.traffic=async()=>{
 render.reports=async()=>{
   const d=await api('/admin/reports?'+periodo());
   const t=d.totais;
+  $('title').textContent='Relatórios';
+  $('subtitle').textContent=br(d.periodo.from)+' a '+br(d.periodo.to)+' · '+d.periodo.dias+' dia(s).';
+
   $('view').innerHTML=`
-    <div class="row" style="justify-content:space-between;align-items:end">
-      <div><h1>Relatórios</h1>
-      <p class="note">${esc(br(d.periodo.from))} a ${esc(br(d.periodo.to))} · ${d.periodo.dias} dia(s).</p></div>
-      <button class="primary" id="csv">Exportar CSV</button>
+    <div class="grid kpis">
+      ${kpi('Sites',+t.sites)}
+      ${kpi('Visitantes',+t.visitantes)}
+      ${kpi('Visualizações',+t.visualizacoes)}
+      ${kpi('Cliques',+t.cliques)}
     </div>
-    <div class="grid">
-      <div class="card"><small>Sites</small><div class="kpi">${fmt.format(t.sites)}</div></div>
-      <div class="card"><small>Visitantes</small><div class="kpi">${fmt.format(t.visitantes)}</div></div>
-      <div class="card"><small>Visualizações</small><div class="kpi">${fmt.format(t.visualizacoes)}</div></div>
-      <div class="card"><small>Cliques</small><div class="kpi">${fmt.format(t.cliques)}</div></div>
-    </div>
-    <div class="card scroll" style="margin-top:var(--gap)"><table>
-      <thead><tr><th>Cliente</th><th>Site</th><th>Plano</th><th>Situação</th><th>Renovação</th>
-        <th>Local</th><th class="num">Visitantes</th><th class="num">Views</th>
-        <th class="num">Cliques</th><th class="num">Taxa</th></tr></thead>
-      <tbody>${d.linhas.map(r=>{
-        const taxa=+r.visitantes?Math.round(+r.visitantes_que_clicaram/ +r.visitantes*100):null;
-        return `<tr>
-          <td><b>${esc(r.cliente)}</b></td><td>${esc(r.site)}</td>
-          <td>${esc(lbl('plan',r.plan))}</td>
-          <td><span class="pill ${esc(r.status)}">${esc(lbl('status',r.status))}</span></td>
-          <td>${esc(br(r.renews_at))}</td>
-          <td><small>${esc(r.cidade||'—')}${r.pais?' · '+esc(lbl('country',r.pais)):''}</small></td>
-          <td class="num">${fmt.format(r.visitantes)}</td>
-          <td class="num">${fmt.format(r.visualizacoes)}</td>
-          <td class="num">${fmt.format(r.cliques)}</td>
-          <td class="num">${taxa==null?'—':taxa+'%'}</td></tr>`}).join('')}
-      </tbody></table></div>`;
+    <section class="card" style="margin-top:14px">
+      <div class="rowline">
+        <h3 style="margin:0">Por site</h3>
+        <button class="btn lime small" type="button" id="csv">Exportar CSV</button>
+      </div>
+      ${tabela(['Cliente','Site','Plano','Situação','Renovação','Local','#Visitantes','#Views','#Cliques','#Taxa'],
+        d.linhas.map(r=>{
+          const taxa=+r.visitantes?(+r.visitantes_que_clicaram/+r.visitantes):null;
+          return `<tr>
+            <td><b>${esc(r.cliente)}</b></td>
+            <td>${esc(r.site)}</td>
+            <td>${esc(lbl('plan',r.plan))}</td>
+            <td>${pill(r.status,lbl('status',r.status))}</td>
+            <td>${esc(br(r.renews_at))}</td>
+            <td><small>${esc(r.cidade||'—')}${r.pais?' · '+esc(lbl('country',r.pais)):''}</small></td>
+            <td class="num">${fmt.format(r.visitantes)}</td>
+            <td class="num">${fmt.format(r.visualizacoes)}</td>
+            <td class="num">${fmt.format(r.cliques)}</td>
+            <td class="num">${taxa==null?'—':pct.format(taxa)}</td></tr>`}),
+        'Nenhum site no período.')}
+    </section>`;
   $('csv').onclick=()=>{location.href=API+'/admin/reports/csv?'+periodo()};
 };
 
 render.access=async()=>{
   const d=await api('/admin/access?limit=200');
-  const res=Object.fromEntries((d.resumo||[]).map(r=>[r.resultado,r.n]));
+  const res=Object.fromEntries((d.resumo||[]).map(r=>[r.resultado,+r.n]));
+  $('title').textContent='Acessos';
+  $('subtitle').textContent='Tentativas de login. O endereço IP não é armazenado.';
+
   $('view').innerHTML=`
-    <h1>Acessos</h1>
-    <p class="note">Tentativas de login. O e-mail é registrado mesmo quando a conta não existe —
-      é assim que se enxerga tentativa de adivinhação. O IP não é armazenado.</p>
-    <div class="grid">
+    <div class="grid kpis">
       ${['sucesso','senha_incorreta','nao_confirmado','inexistente'].map(k=>
-        `<div class="card"><small>${esc(lbl('resultado',k))} · 30 dias</small>
-         <div class="kpi">${fmt.format(res[k]||0)}</div></div>`).join('')}
+        kpi(lbl('resultado',k),res[k]||0,'últimos 30 dias')).join('')}
     </div>
-    <div class="card scroll" style="margin-top:var(--gap)"><table>
-      <thead><tr><th>Quando</th><th>E-mail</th><th>Resultado</th><th>Local</th><th>Navegador</th></tr></thead>
-      <tbody>${d.acessos.map(a=>`<tr>
-        <td><small>${esc(dt(a.created_at))}</small></td>
-        <td>${esc(a.email)}</td>
-        <td><span class="pill ${esc(a.resultado)}">${esc(lbl('resultado',a.resultado))}</span></td>
-        <td><small>${esc([a.city,a.region,a.country?lbl('country',a.country):null].filter(Boolean).join(' · ')||'—')}</small></td>
-        <td><small>${esc((a.user_agent||'—').slice(0,60))}</small></td></tr>`).join('')
-       ||'<tr><td colspan="5" class="empty">Nenhum acesso registrado.</td></tr>'}
-      </tbody></table></div>`;
+    <section class="card" style="margin-top:14px">
+      <h3>Histórico <small>o e-mail é registrado mesmo de conta inexistente</small></h3>
+      <p class="hint">É assim que se enxerga tentativa de adivinhação de usuário.</p>
+      ${tabela(['Quando','E-mail','Resultado','Local','Navegador'],
+        d.acessos.map(a=>`<tr>
+          <td><small>${esc(dt(a.created_at))}</small></td>
+          <td>${esc(a.email)}</td>
+          <td>${pill(a.resultado,lbl('resultado',a.resultado))}</td>
+          <td><small>${esc([a.city,a.region,a.country?lbl('country',a.country):null].filter(Boolean).join(' · ')||'—')}</small></td>
+          <td><small>${esc(String(a.user_agent||'—').slice(0,56))}</small></td></tr>`),
+        'Nenhum acesso registrado.')}
+    </section>`;
 };
 
 render.audit=async()=>{
   const d=await api('/admin/audit?limit=200');
+  $('title').textContent='Auditoria';
+  $('subtitle').textContent=d.total+' registro(s).';
   $('view').innerHTML=`
-    <h1>Auditoria</h1>
-    <p class="note">${d.total} registro(s). Toda ação administrativa fica aqui — com duas pessoas
-      administrando, é o que responde “quem fez isso?”. O registro sobrevive à exclusão da conta.</p>
-    <div class="card scroll"><table>
-      <thead><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Alvo</th><th>Detalhes</th></tr></thead>
-      <tbody>${d.registros.map(r=>`<tr>
-        <td><small>${esc(dt(r.created_at))}</small></td>
-        <td><small>${esc(r.user_email||'(conta removida)')}</small></td>
-        <td>${esc(lbl('acao',r.acao))}</td>
-        <td><small>${esc((r.alvo||'—').slice(0,36))}</small></td>
-        <td><small>${esc(r.meta?JSON.stringify(r.meta):'')}</small></td></tr>`).join('')
-       ||'<tr><td colspan="5" class="empty">Nenhuma ação registrada.</td></tr>'}
-      </tbody></table></div>`;
+    <section class="card">
+      <h3>Ações administrativas</h3>
+      <p class="hint">Com duas pessoas administrando, é o que responde “quem fez isso?”.
+        O registro sobrevive à exclusão da conta.</p>
+      ${tabela(['Quando','Quem','Ação','Alvo','Detalhes'],
+        d.registros.map(r=>`<tr>
+          <td><small>${esc(dt(r.created_at))}</small></td>
+          <td><small>${esc(r.user_email||'(conta removida)')}</small></td>
+          <td>${esc(lbl('acao',r.acao))}</td>
+          <td><small>${esc(String(r.alvo||'—').slice(0,34))}</small></td>
+          <td><small>${esc(r.meta?JSON.stringify(r.meta):'')}</small></td></tr>`),
+        'Nenhuma ação registrada.')}
+    </section>`;
 };
 
 render.mail=async()=>{
   const d=await api('/admin/mail');
   const c=d.config;
+  $('title').textContent='E-mail';
+  $('subtitle').textContent=d.efetivo.enabled?'Envio ligado.':'Envio desligado.';
+
   $('view').innerHTML=`
-    <h1>E-mail</h1>
-    <p class="note">${esc(d.aviso)}</p>
-    <p class="card">Situação atual: <b>${d.efetivo.enabled?'envio ligado':'envio desligado'}</b>
-      <small>(origem da configuração: ${esc(d.efetivo.origem)})</small></p>
-    <form class="card" id="formMail">
-      <div class="grid">
-        <label>Envio <select name="enabled">
-          <option value="0"${c['mail.enabled']?'':' selected'}>Desligado</option>
-          <option value="1"${c['mail.enabled']?' selected':''}>Ligado</option>
-        </select></label>
-        <label>Remetente <span>precisa ser de um domínio que receba e-mail</span>
-          <input name="from" type="email" value="${esc(c['mail.from']||'')}"></label>
-        <label>Servidor SMTP <input name="host" value="${esc(c['mail.host']||'')}" placeholder="smtp.gmail.com"></label>
-        <label>Porta <input name="port" type="number" value="${esc(c['mail.port']||587)}"></label>
-        <label>Usuário <input name="user" value="${esc(c['mail.user']||'')}"></label>
-        <label>Senha <span>${c['mail.password']?'já preenchida — deixe em branco para manter':'não definida'}</span>
-          <input name="password" type="password" autocomplete="new-password"></label>
-      </div>
-      <div class="row"><button class="primary" type="submit">Salvar</button></div>
-    </form>
-    <form class="card" id="formTeste" style="margin-top:var(--gap)">
+    <section class="card">
+      <h3>Situação</h3>
+      <div class="stat"><span>Envio</span>
+        <b class="${d.efetivo.enabled?'':'warnline'}">${d.efetivo.enabled?'ligado':'desligado'}</b></div>
+      <div class="stat"><span>Origem da configuração</span><b>${esc(d.efetivo.origem)}</b></div>
+      <p class="hint">${esc(d.aviso)}</p>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <h3>Servidor de envio</h3>
+      <form id="formMail" class="stack">
+        <div class="form-grid">
+          <label>Envio<select name="enabled">
+            <option value="0"${c['mail.enabled']?'':' selected'}>Desligado</option>
+            <option value="1"${c['mail.enabled']?' selected':''}>Ligado</option></select></label>
+          <label>Remetente<input name="from" type="email" value="${esc(c['mail.from']||'')}"></label>
+          <label>Servidor SMTP<input name="host" value="${esc(c['mail.host']||'')}" placeholder="smtp.gmail.com"></label>
+          <label>Porta<input name="port" type="number" value="${esc(c['mail.port']||587)}"></label>
+          <label>Usuário<input name="user" value="${esc(c['mail.user']||'')}"></label>
+          <label>Senha<input name="password" type="password" autocomplete="new-password"></label>
+        </div>
+        <p class="hint">${c['mail.password']
+          ? 'A senha já está salva — deixe em branco para mantê-la.'
+          : 'Senha ainda não definida.'} O remetente precisa ser de um domínio que receba e-mail.</p>
+        <div class="actions"><button class="btn lime" type="submit">Salvar</button></div>
+      </form>
+    </section>
+
+    <section class="card" style="margin-top:14px">
       <h3>Enviar teste</h3>
-      <label>Destinatário <input name="to" type="email" required></label>
-      <button type="submit"${d.efetivo.enabled?'':' disabled'}>Enviar teste</button>
-      ${d.efetivo.enabled?'':'<p class="note">Ligue o envio e salve antes de testar.</p>'}
-    </form>`;
+      <form id="formTeste" class="stack">
+        <label>Destinatário<input name="to" type="email" required></label>
+        <div class="actions">
+          <button class="btn" type="submit"${d.efetivo.enabled?'':' disabled'}>Enviar teste</button>
+        </div>
+        ${d.efetivo.enabled?'':'<p class="hint">Ligue o envio e salve antes de testar.</p>'}
+      </form>
+    </section>`;
 
   $('formMail').onsubmit=e=>{
     e.preventDefault();
     const f=new FormData(e.target);
     run(async()=>{
       await api('/admin/mail',{method:'PUT',body:{
-        enabled:f.get('enabled')==='1', from:f.get('from'), host:f.get('host'),
-        port:+f.get('port')||587, user:f.get('user'), password:f.get('password'),
+        enabled:f.get('enabled')==='1',from:f.get('from'),host:f.get('host'),
+        port:+f.get('port')||587,user:f.get('user'),password:f.get('password'),
       }});
       await render.mail();
     },'Configuração salva.');
@@ -662,22 +694,25 @@ render.mail=async()=>{
   $('formTeste').onsubmit=e=>{
     e.preventDefault();
     const to=new FormData(e.target).get('to');
-    run(async()=>{const r=await api('/admin/mail/test',{body:{to}});say(r.message,'ok')});
+    run(async()=>{const r=await api('/admin/mail/test',{body:{to}});say(r.message)});
   };
 };
 
 render.catalog=async()=>{
   const d=await api('/admin/catalog');
+  $('title').textContent='Planos';
+  $('subtitle').textContent='Quais planos podem ser escolhidos em site novo.';
   $('view').innerHTML=`
-    <h1>Planos</h1>
-    <p class="note">${esc(d.nota)}</p>
     <div class="grid">${d.planos.map(p=>`
-      <div class="card">
+      <section class="card">
         <h3>${esc(p.nome)}</h3>
-        <p>${p.ativo?'<span class="pill active">Ativo</span>':'<span class="pill canceled">Desligado</span>'}</p>
-        <p class="note">${fmt.format(p.em_uso)} site(s) usando.</p>
-        <button class="small" data-plano="${esc(p.id)}">${p.ativo?'Desligar':'Ligar'}</button>
-      </div>`).join('')}</div>`;
+        <p>${p.ativo?pill('active','Ativo'):pill('canceled','Desligado')}</p>
+        <div class="stat"><span>Sites usando</span><b>${fmt.format(p.em_uso)}</b></div>
+        <div class="actions" style="margin-top:12px">
+          <button class="btn ghost small" type="button" data-plano="${esc(p.id)}">${p.ativo?'Desligar':'Ligar'}</button>
+        </div>
+      </section>`).join('')}</div>
+    <p class="hint" style="margin-top:14px">${esc(d.nota)}</p>`;
   $('view').querySelectorAll('[data-plano]').forEach(b=>b.onclick=()=>run(async()=>{
     await api('/admin/catalog/plans/'+encodeURIComponent(b.dataset.plano),{method:'POST'});
     await render.catalog();
@@ -687,19 +722,22 @@ render.catalog=async()=>{
 render.support=async()=>{
   const d=await api('/admin/support');
   const c=d.config;
+  $('title').textContent='Suporte';
+  $('subtitle').textContent='Contato e avisos exibidos aos clientes.';
   $('view').innerHTML=`
-    <h1>Suporte</h1>
-    <p class="note">${esc(d.nota)}</p>
-    <form class="card" id="formSup">
-      <div class="grid">
-        <label>E-mail <input name="email" type="email" value="${esc(c['suporte.email']||'')}"></label>
-        <label>WhatsApp <input name="whatsapp" value="${esc(c['suporte.whatsapp']||'')}"></label>
-        <label>Horário <input name="horario" value="${esc(c['suporte.horario']||'')}"></label>
-      </div>
-      <label>Aviso para os clientes <span>em branco não exibe nada</span>
-        <textarea name="aviso" rows="3">${esc(c['suporte.aviso']||'')}</textarea></label>
-      <button class="primary" type="submit">Salvar</button>
-    </form>`;
+    <section class="card">
+      <form id="formSup" class="stack">
+        <div class="form-grid">
+          <label>E-mail<input name="email" type="email" value="${esc(c['suporte.email']||'')}"></label>
+          <label>WhatsApp<input name="whatsapp" value="${esc(c['suporte.whatsapp']||'')}"></label>
+          <label>Horário<input name="horario" value="${esc(c['suporte.horario']||'')}"></label>
+        </div>
+        <label>Aviso para os clientes
+          <textarea name="aviso" rows="3" placeholder="Em branco não exibe nada.">${esc(c['suporte.aviso']||'')}</textarea></label>
+        <p class="hint">${esc(d.nota)}</p>
+        <div class="actions"><button class="btn lime" type="submit">Salvar</button></div>
+      </form>
+    </section>`;
   $('formSup').onsubmit=e=>{
     e.preventDefault();
     const f=new FormData(e.target);
@@ -716,48 +754,58 @@ render.support=async()=>{
 render.backup=async()=>{
   const d=await api('/admin/backup');
   const soma=d.tabelas.reduce((a,t)=>a+(+t.kb||0),0);
+  $('title').textContent='Backup';
+  $('subtitle').textContent=d.tabelas.length+' tabela(s) · '+(soma/1024).toFixed(1)+' MB.';
   $('view').innerHTML=`
-    <h1>Backup</h1>
-    <p class="note">${esc(d.aviso)}</p>
-    <div class="card">
-      <p>${d.tabelas.length} tabela(s) · ${(soma/1024).toFixed(1)} MB em disco.</p>
-      ${d.ultimo_download?`<p class="note">Último download: ${esc(dt(d.ultimo_download.created_at))}
-        por ${esc(d.ultimo_download.user_email||'—')}.</p>`:'<p class="note">Nenhum download registrado ainda.</p>'}
-      <button class="primary" id="baixar">Baixar backup (.sql)</button>
-      <p class="note">Restauração: <code>mysql minidot &lt; arquivo.sql</code></p>
-    </div>
-    <div class="card scroll" style="margin-top:var(--gap)"><table>
-      <thead><tr><th>Tabela</th><th class="num">Linhas</th><th class="num">KB</th></tr></thead>
-      <tbody>${d.tabelas.map(t=>`<tr><td>${esc(t.tabela)}</td>
-        <td class="num">${fmt.format(t.linhas||0)}</td>
-        <td class="num">${fmt.format(t.kb||0)}</td></tr>`).join('')}</tbody>
-    </table></div>`;
+    <section class="card">
+      <h3>Cópia da base</h3>
+      ${d.ultimo_download
+        ? `<div class="stat"><span>Último download</span>
+             <b>${esc(dt(d.ultimo_download.created_at))}</b></div>
+           <div class="stat"><span>Por</span><b>${esc(d.ultimo_download.user_email||'—')}</b></div>`
+        : '<p class="empty-note">Nenhum download registrado ainda.</p>'}
+      <p class="hint">${esc(d.aviso)}</p>
+      <div class="actions" style="margin-top:12px">
+        <button class="btn lime small" type="button" id="baixar">Baixar backup (.sql)</button>
+      </div>
+      <p class="hint">Restauração: <code>mysql minidot &lt; arquivo.sql</code></p>
+    </section>
+    <section class="card" style="margin-top:14px">
+      <h3>Tabelas</h3>
+      ${tabela(['Tabela','#Linhas','#KB'],
+        d.tabelas.map(t=>`<tr><td>${esc(t.tabela)}</td>
+          <td class="num">${fmt.format(t.linhas||0)}</td>
+          <td class="num">${fmt.format(t.kb||0)}</td></tr>`),
+        'Nenhuma tabela.')}
+    </section>`;
   $('baixar').onclick=()=>{
-    /* POST via formulario: o download precisa sair numa navegacao para o
+    /* POST por formulario: o download precisa sair numa navegacao para o
        navegador salvar o arquivo, e a rota exige POST. */
     const f=document.createElement('form');
     f.method='POST';f.action=API+'/admin/backup/download';
     document.body.appendChild(f);f.submit();f.remove();
-    say('Download iniciado.','ok');
+    say('Download iniciado.');
   };
 };
 
 /* ============================ shell ============================ */
 
-let session=null;
-
 function navegar(a){
   area=a;
   $('nav').querySelectorAll('button').forEach(b=>
-    b.setAttribute('aria-current',b.dataset.area===a?'page':'false'));
+    b.setAttribute('aria-pressed',String(b.dataset.area===a)));
   try{history.replaceState(null,'','#'+a)}catch(e){}
   run(render[a]);
 }
 
 function montarNav(){
   $('nav').innerHTML=T.areas.map(([id,nome])=>
-    `<button class="small" data-area="${id}">${esc(nome)}</button>`).join('');
+    `<button type="button" data-area="${id}" aria-pressed="false">${esc(nome)}</button>`).join('');
   $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>navegar(b.dataset.area));
+}
+
+function mostrar(qual){
+  ['auth','app'].forEach(id=>{$(id).hidden=id!==qual});
 }
 
 async function boot(){
@@ -765,25 +813,32 @@ async function boot(){
   session=s.user;
 
   if(!session||!s.is_admin){
-    $('app').hidden=true;$('auth').hidden=false;
-    say(session?'Esta conta não tem permissão de administrador.':'Entre para continuar.',
-        session?'err':'');
+    mostrar('auth');
+    $('who').hidden=true;$('logout').hidden=!session;
+    $('title').textContent='Administração';
+    $('subtitle').textContent='Área restrita à equipe Minidot.';
     if(session){
-      // Logado mas sem privilegio: nao deixa a sessao presa numa tela vazia.
-      $('auth').insertAdjacentHTML('beforeend',
-        '<p class="note">Você está em '+esc(session.email)+'. '
-        +'<a href="/painel/">Ir para o painel do cliente</a></p>');
+      // Logado sem privilegio: nao deixa a pessoa presa numa tela vazia.
+      $('authTitle').textContent='Sem permissão';
+      $('authText').innerHTML='Você está em <b>'+esc(session.email)
+        +'</b>, que não faz parte da equipe Minidot.';
+      $('authForm').hidden=true;
+      say('Esta conta não tem permissão de administrador.',true);
+    }else{
+      $('authForm').hidden=false;
+      say('Entre para continuar.');
     }
     return;
   }
 
-  $('auth').hidden=true;$('app').hidden=false;
+  mostrar('app');
   $('who').textContent='Equipe Minidot · '+session.email;
   $('who').hidden=false;
-  const hoje=new Date(), ini=new Date(Date.now()-29*864e5);
+  $('logout').hidden=false;
+
   const iso=d=>d.toISOString().slice(0,10);
-  if(!$('to').value)$('to').value=iso(hoje);
-  if(!$('from').value)$('from').value=iso(ini);
+  if(!$('to').value)$('to').value=iso(new Date());
+  if(!$('from').value)$('from').value=iso(new Date(Date.now()-29*864e5));
 
   montarNav();
   const hash=(location.hash||'').replace('#','');
