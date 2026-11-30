@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Administração | Minidot</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+/* Estilo deliberadamente minimo: o visual sera feito pelas designers.
+   As cores vivem em variaveis para que trocar a identidade seja editar
+   este bloco, nao cacar valor espalhado pelo arquivo. */
+:root{
+  --bg:#faf9f7; --card:#fff; --ink:#1a1a1a; --muted:#6b6b6b; --line:#e4e1dc;
+  --accent:#1a1a1a; --ok:#1d7a4d; --warn:#9a6a00; --bad:#b4232a;
+  --radius:14px; --gap:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+     font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit}
+h1,h2,h3{margin:0 0 .4em;line-height:1.25}
+h1{font-size:1.5rem}h2{font-size:1.15rem}h3{font-size:1rem}
+small{color:var(--muted)}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);
+       color:var(--ink);border-radius:99px;padding:8px 16px}
+button:hover{background:var(--bg)}
+button[disabled]{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.danger{color:var(--bad);border-color:var(--bad)}
+button.small{padding:4px 10px;font-size:.85rem}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);
+       border-radius:8px;background:var(--card);color:var(--ink);width:100%}
+label{display:block;margin-bottom:12px;font-weight:600}
+label span{display:block;font-weight:400;color:var(--muted);font-size:.85rem;margin-top:2px}
+fieldset{border:0;padding:0;margin:0}
+
+header.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;
+     padding:14px 20px;background:var(--card);border-bottom:1px solid var(--line);
+     position:sticky;top:0;z-index:5}
+header.top .grow{flex:1}
+nav.areas{display:flex;gap:6px;flex-wrap:wrap;padding:12px 20px}
+nav.areas button[aria-current="page"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+main{padding:0 20px 48px;max-width:1180px}
+.grid{display:grid;gap:var(--gap);grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.kpi{font-size:1.9rem;font-weight:800;line-height:1.1}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.78rem;font-weight:700;
+      border:1px solid var(--line)}
+.pill.active{color:var(--ok);border-color:var(--ok)}
+.pill.pending{color:var(--warn);border-color:var(--warn)}
+.pill.suspended,.pill.canceled{color:var(--bad);border-color:var(--bad)}
+.pill.sucesso{color:var(--ok);border-color:var(--ok)}
+.pill.senha_incorreta,.pill.inexistente,.pill.nao_confirmado{color:var(--bad);border-color:var(--bad)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.note{color:var(--muted);font-size:.9rem}
+.empty{color:var(--muted);padding:12px 0}
+#say{padding:10px 20px;min-height:1.5em;font-weight:600}
+#say.err{color:var(--bad)}
+#say.ok{color:var(--ok)}
+.hidden,[hidden]{display:none!important}
+.auth{max-width:380px;margin:12vh auto;padding:0 20px}
+.loading{opacity:.45;pointer-events:none}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#141413;--card:#1e1e1c;--ink:#f0eee9;--muted:#a3a097;--line:#34332f;
+        --accent:#f0eee9;--ok:#5bbd86;--warn:#d8a43a;--bad:#e8736f}
+  button.primary{color:#141413}
+}
+</style>
+</head>
+<body>
+
+<!-- Login. Usa a mesma sessao do painel do cliente; o que separa o admin
+     e minidot_admins no banco, nunca a tela. -->
+<section class="auth" id="auth" hidden>
+  <h1>Administração Minidot</h1>
+  <p class="note">Acesso restrito à equipe.</p>
+  <form id="authForm">
+    <label>E-mail
+      <input name="email" type="email" required autocomplete="email">
+    </label>
+    <label>Senha
+      <input name="password" type="password" required minlength="8" autocomplete="current-password">
+    </label>
+    <button class="primary" type="submit">Entrar</button>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header class="top">
+    <strong>Minidot · Administração</strong>
+    <span class="grow"></span>
+    <label style="margin:0;font-weight:400">
+      <input type="date" id="from" style="width:auto">
+    </label>
+    <label style="margin:0;font-weight:400">
+      <input type="date" id="to" style="width:auto">
+    </label>
+    <button class="small" id="reload">Atualizar</button>
+    <button class="small" id="logout">Sair</button>
+  </header>
+
+  <nav class="areas" id="nav" aria-label="Áreas da administração"></nav>
+  <p id="say" role="status" aria-live="polite"></p>
+  <main id="view"></main>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+const API='/api';
+
+/* Textos e rotulos centralizados: trocar nomenclatura e editar aqui, nao
+   procurar string espalhada pelo arquivo. */
+const T={
+  areas:[
+    ['dashboard','Visão geral'],
+    ['clients','Clientes e sites'],
+    ['users','Usuários'],
+    ['traffic','Tráfego'],
+    ['reports','Relatórios'],
+    ['access','Acessos'],
+    ['audit','Auditoria'],
+    ['mail','E-mail'],
+    ['catalog','Planos'],
+    ['support','Suporte'],
+    ['backup','Backup'],
+  ],
+  status:{pending:'Em implantação',active:'Ativo',suspended:'Suspenso',canceled:'Cancelado'},
+  plan:{basic:'Basic',flow:'Flow',own:'Own'},
+  billing:{mensal:'Mensal',anual:'Anual',avulso:'Avulso'},
+  resultado:{sucesso:'Sucesso',senha_incorreta:'Senha incorreta',
+             nao_confirmado:'E-mail não confirmado',inexistente:'Conta inexistente'},
+  acao:{
+    'usuarios.tornou_admin':'Tornou administrador','usuarios.removeu_admin':'Removeu administrador',
+    'usuarios.encerrou_sessoes':'Encerrou sessões','usuarios.excluiu':'Excluiu usuário',
+    'usuarios.reenviou_verificacao':'Reenviou verificação',
+    'usuarios.confirmou_manualmente':'Confirmou conta manualmente',
+    'clientes.criou':'Criou cliente','clientes.excluiu':'Excluiu cliente',
+    'clientes.vinculou_acesso':'Vinculou acesso','sites.alterou':'Alterou site',
+    'sites.trocou_chave':'Trocou chave de rastreamento',
+    'trafego.pediu_atualizacao_base':'Pediu atualização da base GeoIP',
+    'trafego.zerou_historico':'Zerou histórico de tráfego',
+    'relatorios.exportou_csv':'Exportou CSV','backup.baixou':'Baixou backup',
+    'email.salvou_configuracao':'Salvou e-mail','email.teste_enviado':'Enviou teste de e-mail',
+    'email.teste_falhou':'Teste de e-mail falhou',
+    'catalogo.ligou_plano':'Ligou plano','catalogo.desligou_plano':'Desligou plano',
+    'suporte.salvou_configuracao':'Salvou suporte',
+  },
+  country:{BR:'Brasil',PT:'Portugal',US:'Estados Unidos',AR:'Argentina',ES:'Espanha',
+           FR:'França',IT:'Itália',DE:'Alemanha',GB:'Reino Unido',CA:'Canadá',
+           CL:'Chile',CO:'Colômbia',MX:'México',PY:'Paraguai',UY:'Uruguai',
+           AO:'Angola',MZ:'Moçambique',JP:'Japão',CN:'China'},
+};
+
+const $=id=>document.getElementById(id);
+const fmt=new Intl.NumberFormat('pt-BR');
+let area='dashboard', busy=false, cache={};
+
+/* Escapa tudo que vem do banco antes de ir para innerHTML. */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const br=d=>d?new Date(d+(d.length===10?'T12:00:00':'')).toLocaleDateString('pt-BR'):'—';
+const dt=d=>d?new Date(d.replace(' ','T')+'Z').toLocaleString('pt-BR'):'—';
+const lbl=(dict,v)=>v==null?'—':(T[dict]&&T[dict][v])||v;
+
+function say(msg,tipo){
+  const el=$('say');
+  el.textContent=msg||'';
+  el.className=tipo||'';
+}
+
+async function api(path,opts){
+  const o=Object.assign({credentials:'same-origin',headers:{}},opts||{});
+  if(o.body!==undefined){
+    o.method=o.method||'POST';
+    o.headers['Content-Type']='application/json';
+    o.body=JSON.stringify(o.body);
+  }
+  const r=await fetch(API+path,o);
+  if(r.status===204)return null;
+  let d=null;try{d=await r.json()}catch(e){}
+  if(!r.ok){
+    const err=new Error((d&&d.error&&d.error.message)||('Erro '+r.status));
+    err.code=d&&d.error&&d.error.code;err.status=r.status;
+    throw err;
+  }
+  return d;
+}
+
+/* Envolve toda acao: trava reentrada, mostra erro e devolve o foco. */
+async function run(fn,msgOk){
+  if(busy)return;
+  busy=true;$('view').classList.add('loading');say('Carregando…');
+  try{
+    await fn();
+    say(msgOk||'',msgOk?'ok':'');
+  }catch(e){
+    if(e.status===401){session=null;return boot()}
+    say(e.message,'err');
+    console.error(e);
+  }finally{
+    busy=false;$('view').classList.remove('loading');
+  }
+}
+
+function periodo(){
+  return 'from='+encodeURIComponent($('from').value)+'&to='+encodeURIComponent($('to').value);
+}
+
+function confirmar(texto){return window.confirm(texto)}
+
+/* ============================ areas ============================ */
+
+const render={};
+
+render.dashboard=async()=>{
+  const d=await api('/admin/dashboard?'+periodo());
+  const t=d.totais, tr=d.trafego_periodo;
+  const kpi=(rotulo,valor,nota)=>`<div class="card"><small>${esc(rotulo)}</small>
+    <div class="kpi">${fmt.format(valor)}</div>${nota?`<small>${esc(nota)}</small>`:''}</div>`;
+
+  const logins=Object.fromEntries((d.logins_7d||[]).map(r=>[r.resultado,r.n]));
+  const falhas=(+logins.senha_incorreta||0)+(+logins.inexistente||0);
+
+  $('view').innerHTML=`
+    <h1>Visão geral</h1>
+    <p class="note">Período de ${esc(br(d.periodo.from))} a ${esc(br(d.periodo.to))}.</p>
+    <div class="grid">
+      ${kpi('Clientes',t.clientes)}
+      ${kpi('Sites',t.sites)}
+      ${kpi('Usuários',t.usuarios,t.admins+' administrador(es)')}
+      ${kpi('Visitantes no período',tr.visitors)}
+      ${kpi('Visualizações no período',tr.pageviews)}
+      ${kpi('Cliques de contato',tr.clicks)}
+    </div>
+
+    <div class="grid" style="margin-top:var(--gap)">
+      <div class="card">
+        <h3>Atenção</h3>
+        <ul style="margin:0;padding-left:18px">
+          <li>${fmt.format(t.sem_vinculo)} conta(s) sem vínculo a cliente — não veem nada no painel</li>
+          <li>${fmt.format(t.nao_confirmados)} conta(s) com e-mail não confirmado</li>
+          <li>${fmt.format(falhas)} tentativa(s) de login falha(s) em 7 dias</li>
+          <li>${fmt.format(t.sessoes_ativas)} sessão(ões) ativa(s)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Sites por situação</h3>
+        ${(d.sites_por_status||[]).map(r=>
+          `<div class="row" style="justify-content:space-between">
+             <span class="pill ${esc(r.status)}">${esc(lbl('status',r.status))}</span>
+             <b>${fmt.format(r.n)}</b></div>`).join('')||'<p class="empty">—</p>'}
+      </div>
+      <div class="card">
+        <h3>Sites por plano</h3>
+        ${(d.sites_por_plano||[]).map(r=>
+          `<div class="row" style="justify-content:space-between">
+             <span>${esc(lbl('plan',r.plan))}</span><b>${fmt.format(r.n)}</b></div>`).join('')||'<p class="empty">—</p>'}
+      </div>
+    </div>
+
+    <h2 style="margin-top:28px">Renovações próximas e vencidas</h2>
+    ${(d.renovacoes||[]).length?`<div class="card scroll"><table>
+      <thead><tr><th>Cliente</th><th>Site</th><th>Situação</th><th>Renovação</th><th class="num">Dias</th></tr></thead>
+      <tbody>${d.renovacoes.map(r=>`<tr>
+        <td><b>${esc(r.client)}</b></td><td>${esc(r.site)}</td>
+        <td><span class="pill ${esc(r.status)}">${esc(lbl('status',r.status))}</span></td>
+        <td>${esc(br(r.renews_at))}</td>
+        <td class="num" style="color:${r.dias<0?'var(--bad)':'var(--warn)'}">
+          ${r.dias<0?'vencido há '+(-r.dias):'em '+r.dias}</td></tr>`).join('')}
+      </tbody></table></div>`
+     :'<p class="empty">Nenhuma renovação nos próximos 30 dias.</p>'}`;
+};
+
+render.clients=async()=>{
+  const d=await api('/admin/clients');
+  cache.clients=d;
+  const porCliente={};
+  (d.sites||[]).forEach(s=>{(porCliente[s.client_id]=porCliente[s.client_id]||[]).push(s)});
+
+  $('view').innerHTML=`
+    <div class="row" style="justify-content:space-between;align-items:end">
+      <div><h1>Clientes e sites</h1>
+      <p class="note">${d.clients.length} cliente(s), ${d.sites.length} site(s).</p></div>
+      <button class="primary" id="novoCliente">Novo cliente</button>
+    </div>
+    <form class="card" id="formCliente" hidden style="margin-bottom:var(--gap)">
+      <h3>Novo cliente e site</h3>
+      <div class="grid">
+        <label>Nome do cliente <input name="name" required minlength="2" maxlength="120"></label>
+        <label>Nome do site <input name="site_name" required minlength="2" maxlength="120"></label>
+        <label>URL <span>com https://</span><input name="url" type="url" required placeholder="https://cliente.com.br/"></label>
+        <label>Hosts autorizados <span>separados por vírgula; sem isto a coleta não registra nada</span>
+          <input name="hosts" required placeholder="cliente.com.br, www.cliente.com.br"></label>
+        <label>Plano <select name="plan">
+          <option value="basic">Basic</option><option value="flow">Flow</option><option value="own">Own</option>
+        </select></label>
+        <label>Cobrança <select name="billing">
+          <option value="">—</option><option value="mensal">Mensal</option>
+          <option value="anual">Anual</option><option value="avulso">Avulso</option>
+        </select></label>
+        <label>Situação <select name="status">
+          <option value="pending">Em implantação</option><option value="active">Ativo</option>
+        </select></label>
+        <label>Início <input name="started_at" type="date"></label>
+        <label>Renovação <input name="renews_at" type="date"></label>
+        <label>Pasta no repositório <span>só se o site for hospedado pela Minidot</span>
+          <input name="source_path" placeholder="ex: thiagoramos"></label>
+      </div>
+      <div class="row"><button class="primary" type="submit">Criar</button>
+      <button type="button" id="cancelaCliente">Cancelar</button></div>
+    </form>
+    ${d.clients.map(c=>`
+      <section class="card" style="margin-bottom:var(--gap)">
+        <div class="row" style="justify-content:space-between">
+          <div><h2 style="margin:0">${esc(c.name)}</h2>
+          <small>${c.sites} site(s) · ${c.membros} acesso(s) vinculado(s) · desde ${esc(br((c.created_at||'').slice(0,10)))}</small></div>
+          <div class="row">
+            <button class="small" data-vincular="${esc(c.id)}" data-nome="${esc(c.name)}">Vincular acesso</button>
+            <button class="small danger" data-excluir-cliente="${esc(c.id)}" data-nome="${esc(c.name)}">Excluir</button>
+          </div>
+        </div>
+        ${(porCliente[c.id]||[]).map(s=>`
+          <form class="card" data-site="${esc(s.id)}" style="margin-top:12px;background:var(--bg)">
+            <div class="row" style="justify-content:space-between">
+              <b>${esc(s.name)}</b>
+              <span class="pill ${esc(s.status)}">${esc(lbl('status',s.status))}</span>
+            </div>
+            <p class="note" style="margin:4px 0 10px">
+              <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.url)}</a>
+              · ${fmt.format(s.eventos)} evento(s) coletado(s)
+              ${s.source_path?' · hospedado aqui em <code>/'+esc(s.source_path)+'/</code>':' · hospedagem externa'}
+            </p>
+            <div class="grid">
+              <label>Plano <select name="plan">${['basic','flow','own'].map(p=>
+                `<option value="${p}"${p===s.plan?' selected':''}>${esc(lbl('plan',p))}</option>`).join('')}</select></label>
+              <label>Cobrança <select name="billing"><option value="">—</option>${['mensal','anual','avulso'].map(p=>
+                `<option value="${p}"${p===s.billing?' selected':''}>${esc(lbl('billing',p))}</option>`).join('')}</select></label>
+              <label>Situação <select name="status">${['pending','active','suspended','canceled'].map(p=>
+                `<option value="${p}"${p===s.status?' selected':''}>${esc(lbl('status',p))}</option>`).join('')}</select></label>
+              <label>Início <input name="started_at" type="date" value="${esc(s.started_at||'')}"></label>
+              <label>Renovação <input name="renews_at" type="date" value="${esc(s.renews_at||'')}"></label>
+              <label>Hosts autorizados <input name="allowed_hosts" value="${esc((s.allowed_hosts||[]).join(', '))}"></label>
+            </div>
+            <h3>Código de rastreamento</h3>
+            <p class="note">Cole antes de <code>&lt;/body&gt;</code> no site do cliente.</p>
+            <textarea rows="2" readonly data-snippet>&lt;script defer src="https://minidot.me/assets/track.js" data-site="${esc(s.tracking_key)}"&gt;&lt;/script&gt;</textarea>
+            <div class="row" style="margin-top:10px">
+              <button class="primary small" type="submit">Salvar site</button>
+              <button class="small" type="button" data-copiar>Copiar código</button>
+              <button class="small danger" type="button" data-rekey="${esc(s.id)}">Trocar chave</button>
+            </div>
+          </form>`).join('')||'<p class="empty">Nenhum site cadastrado para este cliente.</p>'}
+      </section>`).join('')||'<p class="empty">Nenhum cliente cadastrado.</p>'}`;
+
+  $('novoCliente').onclick=()=>{$('formCliente').hidden=!$('formCliente').hidden};
+  $('cancelaCliente').onclick=()=>{$('formCliente').hidden=true};
+
+  $('formCliente').onsubmit=e=>{
+    e.preventDefault();
+    const f=new FormData(e.target);
+    run(async()=>{
+      await api('/admin/clients',{body:{
+        name:f.get('name'),
+        site:{
+          name:f.get('site_name'), url:f.get('url'),
+          allowed_hosts:String(f.get('hosts')).split(',').map(s=>s.trim()).filter(Boolean),
+          plan:f.get('plan'), billing:f.get('billing')||null, status:f.get('status'),
+          started_at:f.get('started_at'), renews_at:f.get('renews_at'),
+          source_path:f.get('source_path'),
+        }}});
+      await render.clients();
+    },'Cliente criado.');
+  };
+
+  $('view').querySelectorAll('form[data-site]').forEach(form=>{
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const f=new FormData(form);
+      run(async()=>{
+        await api('/admin/sites/'+encodeURIComponent(form.dataset.site),{method:'PUT',body:{
+          plan:f.get('plan'), billing:f.get('billing')||null, status:f.get('status'),
+          started_at:f.get('started_at'), renews_at:f.get('renews_at'),
+          allowed_hosts:String(f.get('allowed_hosts')).split(',').map(s=>s.trim()).filter(Boolean),
+        }});
+        await render.clients();
+      },'Site salvo.');
+    };
+    form.querySelector('[data-copiar]').onclick=async()=>{
+      try{await navigator.clipboard.writeText(form.querySelector('[data-snippet]').value);say('Código copiado.','ok')}
+      catch(e){say('Selecione e copie manualmente.','err')}
+    };
+  });
+
+  $('view').querySelectorAll('[data-rekey]').forEach(b=>b.onclick=()=>{
+    if(!confirmar('Trocar a chave faz o site do cliente PARAR de coletar até você atualizar o código lá. Continuar?'))return;
+    run(async()=>{const r=await api('/admin/sites/'+encodeURIComponent(b.dataset.rekey)+'/tracking-key',{method:'POST'});
+      await render.clients();say('Nova chave: '+r.tracking_key+' — '+r.aviso,'ok');});
+  });
+
+  $('view').querySelectorAll('[data-vincular]').forEach(b=>b.onclick=()=>{
+    const email=window.prompt('E-mail da conta a vincular ao cliente "'+b.dataset.nome+'".\nA conta precisa já existir (criada em /painel/).');
+    if(!email)return;
+    run(async()=>{await api('/admin/members',{body:{client_id:b.dataset.vincular,email:email.trim()}});
+      await render.clients();},'Acesso vinculado.');
+  });
+
+  $('view').querySelectorAll('[data-excluir-cliente]').forEach(b=>b.onclick=()=>{
+    run(async()=>{
+      try{
+        await api('/admin/clients/'+encodeURIComponent(b.dataset.excluirCliente),{method:'DELETE',body:{}});
+      }catch(e){
+        if(e.code!=='confirm_required')throw e;
+        if(!confirmar(e.message.replace('; reenvie com {"confirm":true}','')+'\n\nConfirmar?'))return say('');
+        await api('/admin/clients/'+encodeURIComponent(b.dataset.excluirCliente),{method:'DELETE',body:{confirm:true}});
+        await render.clients();
+        return say('Cliente excluído.','ok');
+      }
+      await render.clients();
+    });
+  });
+};
+
+render.users=async()=>{
+  const d=await api('/admin/users?limit=200');
+  $('view').innerHTML=`
+    <h1>Usuários</h1>
+    <p class="note">${d.total} conta(s). Criar conta não dá acesso a nada: é o vínculo em
+      “Clientes e sites” que libera a visualização.</p>
+    <div class="card scroll"><table>
+      <thead><tr><th>E-mail</th><th>Função</th><th class="num">Vínculos</th>
+        <th class="num">Sessões</th><th>Último acesso</th><th>Cadastro</th><th>Ações</th></tr></thead>
+      <tbody>${d.users.map(u=>`<tr>
+        <td><b>${esc(u.email)}</b>${u.email_confirmed_at?'':'<br><small style="color:var(--warn)">e-mail não confirmado</small>'}</td>
+        <td>${u.is_admin?'<span class="pill active">Administrador</span>':'<small>Cliente</small>'}</td>
+        <td class="num">${fmt.format(u.vinculos)}</td>
+        <td class="num">${fmt.format(u.sessoes)}</td>
+        <td><small>${esc(dt(u.ultimo_acesso))}</small></td>
+        <td><small>${esc(dt(u.created_at))}</small></td>
+        <td><div class="row">
+          <button class="small" data-admin="${esc(u.id)}" data-email="${esc(u.email)}" data-is="${u.is_admin}">
+            ${u.is_admin?'Remover admin':'Tornar admin'}</button>
+          <button class="small" data-sessoes="${esc(u.id)}">Encerrar sessões</button>
+          ${u.email_confirmed_at?'':`<button class="small" data-verif="${esc(u.id)}">Confirmar e-mail</button>`}
+          <button class="small danger" data-excluir="${esc(u.id)}" data-email="${esc(u.email)}">Excluir</button>
+        </div></td></tr>`).join('')}
+      </tbody></table></div>`;
+
+  $('view').querySelectorAll('[data-admin]').forEach(b=>b.onclick=()=>{
+    const acao=b.dataset.is==='true'?'remover o privilégio de administrador de':'tornar administrador';
+    if(!confirmar('Confirma '+acao+' '+b.dataset.email+'?'))return;
+    run(async()=>{await api('/admin/users/'+encodeURIComponent(b.dataset.admin)+'/admin',{method:'POST'});
+      await render.users();},'Função alterada.');
+  });
+  $('view').querySelectorAll('[data-sessoes]').forEach(b=>b.onclick=()=>run(async()=>{
+    const r=await api('/admin/users/'+encodeURIComponent(b.dataset.sessoes)+'/sessions',{method:'POST'});
+    await render.users();say(r.encerradas+' sessão(ões) encerrada(s).','ok');
+  }));
+  $('view').querySelectorAll('[data-verif]').forEach(b=>b.onclick=()=>run(async()=>{
+    const r=await api('/admin/users/'+encodeURIComponent(b.dataset.verif)+'/verification',{method:'POST'});
+    await render.users();say(r.message,'ok');
+  }));
+  $('view').querySelectorAll('[data-excluir]').forEach(b=>b.onclick=()=>{
+    if(!confirmar('Excluir '+b.dataset.email+'? As sessões e vínculos vão com ela. O histórico de auditoria permanece.'))return;
+    run(async()=>{await api('/admin/users/'+encodeURIComponent(b.dataset.excluir),{method:'DELETE'});
+      await render.users();},'Usuário excluído.');
+  });
+};
+
+render.traffic=async()=>{
+  const d=await api('/admin/traffic');
+  const b=d.base, cob=d.cobertura||{};
+  const com=+cob.com_local||0, sem=+cob.sem_local||0, tot=com+sem;
+  const lista=(titulo,rows,dict)=>`<div class="card"><h3>${esc(titulo)}</h3>
+    ${(rows||[]).length?rows.map(r=>`<div class="row" style="justify-content:space-between">
+      <span>${esc(dict?lbl(dict,r.label):r.label)}</span><b>${fmt.format(r.value)}</b></div>`).join('')
+     :'<p class="empty">Sem dados nos últimos 30 dias.</p>'}</div>`;
+
+  $('view').innerHTML=`
+    <h1>Tráfego</h1>
+    <p class="note">Localização aproximada dos visitantes, dos últimos 30 dias.
+      O endereço IP <b>não é armazenado</b>: ele é resolvido em base local e descartado.</p>
+
+    <div class="card">
+      <h3>Base de geolocalização</h3>
+      <p>${b.existe
+        ? `${esc(b.fonte)} · ${(b.tamanho/1048576).toFixed(0)} MB · atualizada em ${esc(dt(b.atualizada))}
+           ${b.dias>40?'<b style="color:var(--warn)"> (há '+b.dias+' dias — convém atualizar)</b>':' ('+b.dias+' dia(s))'}`
+        : '<b style="color:var(--bad)">Base ausente: a localização não será registrada.</b>'}</p>
+      <p class="note">Resolvidos: <b>${fmt.format(com)}</b> de ${fmt.format(tot)} evento(s)
+        ${tot?'('+Math.round(com/tot*100)+'%)':''}. Eventos sem localização vêm de VPN,
+        proxy corporativo, faixa nova ou de antes do GeoIP entrar no ar.</p>
+      <div class="row">
+        <button class="primary" id="atualizarBase"${b.pedido_pendente?' disabled':''}>
+          ${b.pedido_pendente?'Atualização já solicitada':'Atualizar base agora'}</button>
+        <button class="danger" id="zerarTrafego">Zerar histórico de tráfego</button>
+      </div>
+      <p class="note">A atualização é executada por um processo com privilégio de
+        administrador do sistema, em até 5 minutos — o painel apenas registra o pedido.</p>
+    </div>
+
+    <div class="grid" style="margin-top:var(--gap)">
+      ${lista('Países',d.paises,'country')}
+      ${lista('Estados',d.estados)}
+      ${lista('Cidades',d.cidades)}
+    </div>`;
+
+  $('atualizarBase').onclick=()=>run(async()=>{
+    const r=await api('/admin/traffic/update-base',{method:'POST'});
+    await render.traffic();say(r.message,'ok');
+  });
+  $('zerarTrafego').onclick=()=>run(async()=>{
+    try{await api('/admin/traffic',{method:'DELETE',body:{}})}
+    catch(e){
+      if(e.code!=='confirm_required')throw e;
+      if(!confirmar(e.message.replace('; reenvie com {"confirm":true}','')+'\n\nConfirmar?'))return say('');
+      const r=await api('/admin/traffic',{method:'DELETE',body:{confirm:true}});
+      await render.traffic();return say(r.apagados+' evento(s) apagado(s).','ok');
+    }
+    await render.traffic();
+  });
+};
+
+render.reports=async()=>{
+  const d=await api('/admin/reports?'+periodo());
+  const t=d.totais;
+  $('view').innerHTML=`
+    <div class="row" style="justify-content:space-between;align-items:end">
+      <div><h1>Relatórios</h1>
+      <p class="note">${esc(br(d.periodo.from))} a ${esc(br(d.periodo.to))} · ${d.periodo.dias} dia(s).</p></div>
+      <button class="primary" id="csv">Exportar CSV</button>
+    </div>
+    <div class="grid">
+      <div class="card"><small>Sites</small><div class="kpi">${fmt.format(t.sites)}</div></div>
+      <div class="card"><small>Visitantes</small><div class="kpi">${fmt.format(t.visitantes)}</div></div>
+      <div class="card"><small>Visualizações</small><div class="kpi">${fmt.format(t.visualizacoes)}</div></div>
+      <div class="card"><small>Cliques</small><div class="kpi">${fmt.format(t.cliques)}</div></div>
+    </div>
+    <div class="card scroll" style="margin-top:var(--gap)"><table>
+      <thead><tr><th>Cliente</th><th>Site</th><th>Plano</th><th>Situação</th><th>Renovação</th>
+        <th>Local</th><th class="num">Visitantes</th><th class="num">Views</th>
+        <th class="num">Cliques</th><th class="num">Taxa</th></tr></thead>
+      <tbody>${d.linhas.map(r=>{
+        const taxa=+r.visitantes?Math.round(+r.visitantes_que_clicaram/ +r.visitantes*100):null;
+        return `<tr>
+          <td><b>${esc(r.cliente)}</b></td><td>${esc(r.site)}</td>
+          <td>${esc(lbl('plan',r.plan))}</td>
+          <td><span class="pill ${esc(r.status)}">${esc(lbl('status',r.status))}</span></td>
+          <td>${esc(br(r.renews_at))}</td>
+          <td><small>${esc(r.cidade||'—')}${r.pais?' · '+esc(lbl('country',r.pais)):''}</small></td>
+          <td class="num">${fmt.format(r.visitantes)}</td>
+          <td class="num">${fmt.format(r.visualizacoes)}</td>
+          <td class="num">${fmt.format(r.cliques)}</td>
+          <td class="num">${taxa==null?'—':taxa+'%'}</td></tr>`}).join('')}
+      </tbody></table></div>`;
+  $('csv').onclick=()=>{location.href=API+'/admin/reports/csv?'+periodo()};
+};
+
+render.access=async()=>{
+  const d=await api('/admin/access?limit=200');
+  const res=Object.fromEntries((d.resumo||[]).map(r=>[r.resultado,r.n]));
+  $('view').innerHTML=`
+    <h1>Acessos</h1>
+    <p class="note">Tentativas de login. O e-mail é registrado mesmo quando a conta não existe —
+      é assim que se enxerga tentativa de adivinhação. O IP não é armazenado.</p>
+    <div class="grid">
+      ${['sucesso','senha_incorreta','nao_confirmado','inexistente'].map(k=>
+        `<div class="card"><small>${esc(lbl('resultado',k))} · 30 dias</small>
+         <div class="kpi">${fmt.format(res[k]||0)}</div></div>`).join('')}
+    </div>
+    <div class="card scroll" style="margin-top:var(--gap)"><table>
+      <thead><tr><th>Quando</th><th>E-mail</th><th>Resultado</th><th>Local</th><th>Navegador</th></tr></thead>
+      <tbody>${d.acessos.map(a=>`<tr>
+        <td><small>${esc(dt(a.created_at))}</small></td>
+        <td>${esc(a.email)}</td>
+        <td><span class="pill ${esc(a.resultado)}">${esc(lbl('resultado',a.resultado))}</span></td>
+        <td><small>${esc([a.city,a.region,a.country?lbl('country',a.country):null].filter(Boolean).join(' · ')||'—')}</small></td>
+        <td><small>${esc((a.user_agent||'—').slice(0,60))}</small></td></tr>`).join('')
+       ||'<tr><td colspan="5" class="empty">Nenhum acesso registrado.</td></tr>'}
+      </tbody></table></div>`;
+};
+
+render.audit=async()=>{
+  const d=await api('/admin/audit?limit=200');
+  $('view').innerHTML=`
+    <h1>Auditoria</h1>
+    <p class="note">${d.total} registro(s). Toda ação administrativa fica aqui — com duas pessoas
+      administrando, é o que responde “quem fez isso?”. O registro sobrevive à exclusão da conta.</p>
+    <div class="card scroll"><table>
+      <thead><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Alvo</th><th>Detalhes</th></tr></thead>
+      <tbody>${d.registros.map(r=>`<tr>
+        <td><small>${esc(dt(r.created_at))}</small></td>
+        <td><small>${esc(r.user_email||'(conta removida)')}</small></td>
+        <td>${esc(lbl('acao',r.acao))}</td>
+        <td><small>${esc((r.alvo||'—').slice(0,36))}</small></td>
+        <td><small>${esc(r.meta?JSON.stringify(r.meta):'')}</small></td></tr>`).join('')
+       ||'<tr><td colspan="5" class="empty">Nenhuma ação registrada.</td></tr>'}
+      </tbody></table></div>`;
+};
+
+render.mail=async()=>{
+  const d=await api('/admin/mail');
+  const c=d.config;
+  $('view').innerHTML=`
+    <h1>E-mail</h1>
+    <p class="note">${esc(d.aviso)}</p>
+    <p class="card">Situação atual: <b>${d.efetivo.enabled?'envio ligado':'envio desligado'}</b>
+      <small>(origem da configuração: ${esc(d.efetivo.origem)})</small></p>
+    <form class="card" id="formMail">
+      <div class="grid">
+        <label>Envio <select name="enabled">
+          <option value="0"${c['mail.enabled']?'':' selected'}>Desligado</option>
+          <option value="1"${c['mail.enabled']?' selected':''}>Ligado</option>
+        </select></label>
+        <label>Remetente <span>precisa ser de um domínio que receba e-mail</span>
+          <input name="from" type="email" value="${esc(c['mail.from']||'')}"></label>
+        <label>Servidor SMTP <input name="host" value="${esc(c['mail.host']||'')}" placeholder="smtp.gmail.com"></label>
+        <label>Porta <input name="port" type="number" value="${esc(c['mail.port']||587)}"></label>
+        <label>Usuário <input name="user" value="${esc(c['mail.user']||'')}"></label>
+        <label>Senha <span>${c['mail.password']?'já preenchida — deixe em branco para manter':'não definida'}</span>
+          <input name="password" type="password" autocomplete="new-password"></label>
+      </div>
+      <div class="row"><button class="primary" type="submit">Salvar</button></div>
+    </form>
+    <form class="card" id="formTeste" style="margin-top:var(--gap)">
+      <h3>Enviar teste</h3>
+      <label>Destinatário <input name="to" type="email" required></label>
+      <button type="submit"${d.efetivo.enabled?'':' disabled'}>Enviar teste</button>
+      ${d.efetivo.enabled?'':'<p class="note">Ligue o envio e salve antes de testar.</p>'}
+    </form>`;
+
+  $('formMail').onsubmit=e=>{
+    e.preventDefault();
+    const f=new FormData(e.target);
+    run(async()=>{
+      await api('/admin/mail',{method:'PUT',body:{
+        enabled:f.get('enabled')==='1', from:f.get('from'), host:f.get('host'),
+        port:+f.get('port')||587, user:f.get('user'), password:f.get('password'),
+      }});
+      await render.mail();
+    },'Configuração salva.');
+  };
+  $('formTeste').onsubmit=e=>{
+    e.preventDefault();
+    const to=new FormData(e.target).get('to');
+    run(async()=>{const r=await api('/admin/mail/test',{body:{to}});say(r.message,'ok')});
+  };
+};
+
+render.catalog=async()=>{
+  const d=await api('/admin/catalog');
+  $('view').innerHTML=`
+    <h1>Planos</h1>
+    <p class="note">${esc(d.nota)}</p>
+    <div class="grid">${d.planos.map(p=>`
+      <div class="card">
+        <h3>${esc(p.nome)}</h3>
+        <p>${p.ativo?'<span class="pill active">Ativo</span>':'<span class="pill canceled">Desligado</span>'}</p>
+        <p class="note">${fmt.format(p.em_uso)} site(s) usando.</p>
+        <button class="small" data-plano="${esc(p.id)}">${p.ativo?'Desligar':'Ligar'}</button>
+      </div>`).join('')}</div>`;
+  $('view').querySelectorAll('[data-plano]').forEach(b=>b.onclick=()=>run(async()=>{
+    await api('/admin/catalog/plans/'+encodeURIComponent(b.dataset.plano),{method:'POST'});
+    await render.catalog();
+  },'Plano atualizado.'));
+};
+
+render.support=async()=>{
+  const d=await api('/admin/support');
+  const c=d.config;
+  $('view').innerHTML=`
+    <h1>Suporte</h1>
+    <p class="note">${esc(d.nota)}</p>
+    <form class="card" id="formSup">
+      <div class="grid">
+        <label>E-mail <input name="email" type="email" value="${esc(c['suporte.email']||'')}"></label>
+        <label>WhatsApp <input name="whatsapp" value="${esc(c['suporte.whatsapp']||'')}"></label>
+        <label>Horário <input name="horario" value="${esc(c['suporte.horario']||'')}"></label>
+      </div>
+      <label>Aviso para os clientes <span>em branco não exibe nada</span>
+        <textarea name="aviso" rows="3">${esc(c['suporte.aviso']||'')}</textarea></label>
+      <button class="primary" type="submit">Salvar</button>
+    </form>`;
+  $('formSup').onsubmit=e=>{
+    e.preventDefault();
+    const f=new FormData(e.target);
+    run(async()=>{
+      await api('/admin/support',{method:'PUT',body:{
+        email:f.get('email'),whatsapp:f.get('whatsapp'),
+        horario:f.get('horario'),aviso:f.get('aviso'),
+      }});
+      await render.support();
+    },'Suporte salvo.');
+  };
+};
+
+render.backup=async()=>{
+  const d=await api('/admin/backup');
+  const soma=d.tabelas.reduce((a,t)=>a+(+t.kb||0),0);
+  $('view').innerHTML=`
+    <h1>Backup</h1>
+    <p class="note">${esc(d.aviso)}</p>
+    <div class="card">
+      <p>${d.tabelas.length} tabela(s) · ${(soma/1024).toFixed(1)} MB em disco.</p>
+      ${d.ultimo_download?`<p class="note">Último download: ${esc(dt(d.ultimo_download.created_at))}
+        por ${esc(d.ultimo_download.user_email||'—')}.</p>`:'<p class="note">Nenhum download registrado ainda.</p>'}
+      <button class="primary" id="baixar">Baixar backup (.sql)</button>
+      <p class="note">Restauração: <code>mysql minidot &lt; arquivo.sql</code></p>
+    </div>
+    <div class="card scroll" style="margin-top:var(--gap)"><table>
+      <thead><tr><th>Tabela</th><th class="num">Linhas</th><th class="num">KB</th></tr></thead>
+      <tbody>${d.tabelas.map(t=>`<tr><td>${esc(t.tabela)}</td>
+        <td class="num">${fmt.format(t.linhas||0)}</td>
+        <td class="num">${fmt.format(t.kb||0)}</td></tr>`).join('')}</tbody>
+    </table></div>`;
+  $('baixar').onclick=()=>{
+    /* POST via formulario: o download precisa sair numa navegacao para o
+       navegador salvar o arquivo, e a rota exige POST. */
+    const f=document.createElement('form');
+    f.method='POST';f.action=API+'/admin/backup/download';
+    document.body.appendChild(f);f.submit();f.remove();
+    say('Download iniciado.','ok');
+  };
+};
+
+/* ============================ shell ============================ */
+
+let session=null;
+
+function navegar(a){
+  area=a;
+  $('nav').querySelectorAll('button').forEach(b=>
+    b.setAttribute('aria-current',b.dataset.area===a?'page':'false'));
+  try{history.replaceState(null,'','#'+a)}catch(e){}
+  run(render[a]);
+}
+
+function montarNav(){
+  $('nav').innerHTML=T.areas.map(([id,nome])=>
+    `<button class="small" data-area="${id}">${esc(nome)}</button>`).join('');
+  $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>navegar(b.dataset.area));
+}
+
+async function boot(){
+  const s=await api('/auth/session');
+  session=s.user;
+
+  if(!session||!s.is_admin){
+    $('app').hidden=true;$('auth').hidden=false;
+    say(session?'Esta conta não tem permissão de administrador.':'Entre para continuar.',
+        session?'err':'');
+    if(session){
+      // Logado mas sem privilegio: nao deixa a sessao presa numa tela vazia.
+      $('auth').insertAdjacentHTML('beforeend',
+        '<p class="note">Você está em '+esc(session.email)+'. '
+        +'<a href="/painel/">Ir para o painel do cliente</a></p>');
+    }
+    return;
+  }
+
+  $('auth').hidden=true;$('app').hidden=false;
+  const hoje=new Date(), ini=new Date(Date.now()-29*864e5);
+  const iso=d=>d.toISOString().slice(0,10);
+  if(!$('to').value)$('to').value=iso(hoje);
+  if(!$('from').value)$('from').value=iso(ini);
+
+  montarNav();
+  const hash=(location.hash||'').replace('#','');
+  navegar(render[hash]?hash:'dashboard');
+}
+
+$('authForm').onsubmit=e=>{
+  e.preventDefault();
+  const f=new FormData(e.target);
+  run(async()=>{
+    await api('/auth/login',{body:{email:f.get('email'),password:f.get('password')}});
+    await boot();
+  });
+};
+$('logout').onclick=()=>run(async()=>{
+  await api('/auth/logout',{method:'POST'});
+  session=null;location.reload();
+});
+$('reload').onclick=()=>run(render[area]);
+$('from').onchange=$('to').onchange=()=>run(render[area]);
+
+run(boot);
+})();
+</script>
+</body>
+</html>

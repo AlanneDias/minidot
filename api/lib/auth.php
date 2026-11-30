@@ -75,12 +75,24 @@ function login(string $email, string $password): array
 
     // Compara sempre, mesmo sem usuario, para nao vazar existencia por tempo.
     $hash = $user['password_hash'] ?? '$2y$10$invalidinvalidinvalidinvalidinvalidinvalidinvalidinvalidinv';
-    if (!password_verify($password, $hash) || !$user) {
+    $senhaOk = password_verify($password, $hash);
+
+    // O historico distingue os motivos, que a resposta HTTP nao distingue
+    // (de proposito, para nao revelar se a conta existe). E assim que se
+    // enxerga tentativa de adivinhacao de usuario em /admin/acessos.
+    if (!$user) {
+        access_log($email, 'inexistente');
+        fail(401, 'invalid_credentials', 'e-mail ou senha incorretos');
+    }
+    if (!$senhaOk) {
+        access_log($email, 'senha_incorreta', $user['id']);
         fail(401, 'invalid_credentials', 'e-mail ou senha incorretos');
     }
     if ($user['email_confirmed_at'] === null) {
+        access_log($email, 'nao_confirmado', $user['id']);
         fail(403, 'email_not_confirmed', 'confirme seu e-mail antes de entrar');
     }
+    access_log($email, 'sucesso', $user['id']);
 
     $token = token64();
     db()->prepare(

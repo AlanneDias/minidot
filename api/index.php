@@ -23,10 +23,13 @@ declare(strict_types=1);
 
 require __DIR__ . '/lib/db.php';
 require __DIR__ . '/lib/http.php';
+require __DIR__ . '/lib/settings.php';
+require __DIR__ . '/lib/audit.php';
 require __DIR__ . '/lib/auth.php';
 require __DIR__ . '/lib/authz.php';
 require __DIR__ . '/lib/metrics.php';
 require __DIR__ . '/lib/mail.php';
+require __DIR__ . '/lib/admin.php';
 
 set_exception_handler(function (Throwable $e): void {
     error_log('[minidot-api] ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
@@ -56,6 +59,13 @@ if ($path === '/track') {
 // Limpeza oportunista, ~1 em 50 requisicoes.
 if (random_int(1, 50) === 1) {
     prune_expired();
+}
+
+// Toda a area administrativa vive em lib/admin.php: sao ~28 rotas, varias
+// com {id}, e o switch abaixo so casa rota estatica. admin_dispatch exige
+// administrador e encerra a requisicao.
+if (str_starts_with($path, '/admin/')) {
+    admin_dispatch($method, $path);
 }
 
 switch ($route) {
@@ -269,30 +279,7 @@ switch ($route) {
         respond(200, site_metrics($siteId, query('from'), query('to')));
     }
 
-    case 'GET /admin/overview': {
-        require_admin();
-        respond(200, ['sites' => admin_overview(query('from'), query('to'))]);
-    }
-
-    // Equivale a public.admin_add_member(uuid, text).
-    case 'POST /admin/members': {
-        require_admin();
-        $b        = body();
-        $clientId = (string) ($b['client_id'] ?? '');
-        $email    = strtolower(trim((string) ($b['email'] ?? '')));
-
-        $st = db()->prepare('SELECT id FROM users WHERE email = ?');
-        $st->execute([$email]);
-        $userId = $st->fetchColumn();
-        if (!$userId) {
-            fail(404, 'user_not_found', 'usuario nao encontrado: crie a conta em /painel/ primeiro');
-        }
-
-        db()->prepare('INSERT IGNORE INTO client_members (client_id, user_id) VALUES (?, ?)')
-            ->execute([$clientId, $userId]);
-
-        respond(200, ['ok' => true, 'user_id' => $userId]);
-    }
+    // /admin/* e tratado em lib/admin.php, interceptado acima.
 
     default:
         fail(404, 'not_found', 'rota inexistente: ' . $route);

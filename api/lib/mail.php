@@ -12,9 +12,31 @@ declare(strict_types=1);
  * SMTP com STARTTLS e AUTH LOGIN, sem dependencia externa.
  */
 
+/**
+ * Configuracao efetiva de e-mail.
+ *
+ * O banco (platform_settings, editavel em /admin/email) tem precedencia
+ * sobre api/config.php, que vale como padrao de instalacao. Sem isso a tela
+ * de admin nao serviria para nada: trocar o remetente exigiria editar
+ * arquivo no servidor e refazer deploy.
+ */
+function mail_config(): array
+{
+    $arquivo = config('mail') ?: [];
+    $out     = [];
+    foreach (['enabled', 'from', 'host', 'port', 'user', 'password'] as $campo) {
+        $doBanco      = setting('mail.' . $campo);
+        $out[$campo]  = $doBanco === null ? ($arquivo[$campo] ?? null) : $doBanco;
+    }
+    return $out;
+}
+
 function mail_enabled(): bool
 {
-    return (bool) (config('mail')['enabled'] ?? false);
+    $cfg = mail_config();
+    // So considera ligado se houver servidor configurado -- marcar "enabled"
+    // sem host faria toda tentativa de envio falhar no socket.
+    return (bool) $cfg['enabled'] && trim((string) $cfg['host']) !== '';
 }
 
 function send_confirm_mail(string $email, string $token): void
@@ -46,7 +68,7 @@ function send_mail(string $to, string $subject, string $text): void
         return;
     }
 
-    $cfg = config('mail');
+    $cfg = mail_config();
     try {
         smtp_send(
             (string) $cfg['host'],
