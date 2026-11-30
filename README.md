@@ -42,7 +42,7 @@ Programa piloto de indicações: três novos clientes pagantes, após validaçã
 
 ## Minidot Core
 
-Infraestrutura tecnológica em evolução, com banco PostgreSQL, autenticação e controle de acesso via Supabase. O Friends é seu primeiro módulo funcional. O painel administrativo e a integração de pagamentos estão previstos, mas ainda não disponíveis.
+Infraestrutura tecnológica em evolução, com banco PostgreSQL, autenticação e controle de acesso via Supabase. O Friends é seu primeiro módulo funcional. O segundo é o **Painel de clientes** (`/painel/`): cada cliente acompanha visitantes, visualizações, cliques de contato, origem, dispositivo e os dados do plano do próprio site, com métricas próprias e sem cookies (`assets/track.js`). A equipe Minidot tem uma visão geral de todos os clientes. Detalhes e implantação em [`docs/painel-de-clientes.md`](docs/painel-de-clientes.md). O painel administrativo do Friends e a integração de pagamentos estão previstos, mas ainda não disponíveis.
 
 ## Identidade e assinatura digital
 
@@ -60,7 +60,8 @@ Paleta: lilás `#C4B5FD`, amarelo-lima `#F9F86D`, roxo profundo `#242033` e off-
 - [ ] Minidot Core: gestão centralizada de clientes e soluções.
 - [ ] Painel administrativo Friends e integração de pagamentos (etapa suspensa).
 - [ ] Aplicação da assinatura digital nos projetos autorizados.
-- [ ] Painel de clientes e validação de serviços recorrentes.
+- [x] Painel de clientes com métricas próprias e dados do plano (v1).
+- [ ] Gestão de clientes pela interface e validação de serviços recorrentes.
 - [ ] Automação de implantação e suporte.
 
 As funcionalidades previstas no roadmap ainda estão em planejamento ou desenvolvimento; não representam recursos disponíveis atualmente.
