@@ -1,205 +1,438 @@
-/* Minidot - sistema visual do painel.
+/* Minidot — sistema visual de /painel/ (cliente) e /admin/ (ferramenta).
  *
- * Compartilhado por /painel/ (area do cliente) e /admin/ (administracao):
- * antes este CSS vivia embutido no painel, e duplica-lo faria as duas telas
- * divergirem com o tempo. As designers mexem aqui, num lugar so.
+ * Reproduz a linguagem visual do euconvido: Laravel Breeze sobre Tailwind 3,
+ * paleta cinza padrao com violet-600 nos botoes, fonte Figtree, cantos
+ * rounded-lg, sombra leve e modo escuro.
  *
- * As cores e o raio vivem em :root -- trocar a identidade e editar esse
- * bloco, nao cacar valor espalhado pelo arquivo.
+ * Por que CSS proprio e nao Tailwind: o minidot e um site estatico, sem
+ * npm nem build. Trazer o Tailwind exigiria pipeline de compilacao, e o
+ * CSS compilado do euconvido (88 KB) vem purgado para as classes que
+ * AQUELAS telas usam -- faltaria metade do que estas precisam.
+ *
+ * Os tokens abaixo sao os valores exatos do Tailwind 3. Trocar a
+ * identidade e editar :root, nao cacar valor pelo arquivo.
  */
-:root{--lilac:#C4B5FD;--lilac-soft:#EDE8FF;--ink:#242033;--ink-2:#514B62;--mute:#6E6880;--lime:#F9F86D;--paper:#F8F7F4;--white:#fff;--violet:#6D5BD0;--line:#E6E2EE;--good:#1F7A4D;--bad:#B3261E;--warn:#8A5A00;--r:22px}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font:500 15px/1.55 Manrope,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+
+:root{
+  /* Tailwind gray */
+  --g50:#f9fafb;  --g100:#f3f4f6; --g200:#e5e7eb; --g300:#d1d5db;
+  --g400:#9ca3af; --g500:#6b7280; --g600:#4b5563; --g700:#374151;
+  --g800:#1f2937; --g900:#111827;
+  /* violet (botao primario do Breeze) */
+  --v500:#8b5cf6; --v600:#7c3aed; --v700:#6d28d9;
+  /* estados */
+  --green50:#f0fdf4; --green100:#dcfce7; --green800:#166534;
+  --red50:#fef2f2;   --red100:#fee2e2;   --red800:#991b1b;
+  --yel50:#fefce8;   --yel100:#fef9c3;   --yel800:#854d0e;
+  --blue50:#eff6ff;  --blue100:#dbeafe;  --blue900:#1e3a8a;
+
+  /* papeis semanticos */
+  --bg:var(--g100);
+  --surface:#fff;
+  --surface-2:var(--g50);
+  --ink:var(--g800);
+  --ink-2:var(--g600);
+  --mute:var(--g500);
+  --line:var(--g200);
+  --line-strong:var(--g300);
+  --accent:var(--v600);
+  --good:var(--green800);
+  --bad:var(--red800);
+  --warn:var(--yel800);
+
+  /* tokens do Tailwind */
+  --r-md:.375rem;
+  --r-lg:.5rem;
+  --r-full:9999px;
+  --sh-sm:0 1px 2px 0 rgb(0 0 0/.05);
+  --sh:0 1px 3px 0 rgb(0 0 0/.1),0 1px 2px -1px rgb(0 0 0/.1);
+  --sh-md:0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.1);
+  /* compatibilidade: o raio antigo era 22px, usado por .card e .auth */
+  --r:var(--r-lg);
+  --white:var(--surface);
+  --paper:var(--bg);
+  --lilac:var(--v500);
+  --lilac-soft:var(--g200);
+  --violet:var(--v600);
+}
+
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:var(--g900);
+    --surface:var(--g800);
+    --surface-2:var(--g900);
+    --ink:var(--g100);
+    --ink-2:var(--g300);
+    --mute:var(--g400);
+    --line:var(--g700);
+    --line-strong:var(--g600);
+    --accent:var(--v500);
+    --good:#86efac; --bad:#fca5a5; --warn:#fde047;
+    --lilac:var(--v500);
+    --lilac-soft:var(--g700);
+    --white:var(--g800);
+    --paper:var(--g900);
+  }
+}
+
+/* ------------------------------------------------------------------ base */
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:400 16px/1.5 Figtree,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
 a{color:inherit}
-button,input,select{font:inherit;color:inherit}
 h1,h2,h3,p{margin:0}
-[hidden]{display:none!important}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+h1{font-size:1.25rem;font-weight:600;line-height:1.3}
+h2{font-size:1.125rem;font-weight:600}
+h3{font-size:.875rem;font-weight:500}
+code{font:500 .8125rem/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;
+  background:var(--surface-2);border:1px solid var(--line);
+  border-radius:var(--r-md);padding:1px 5px}
 
-/* topo */
-.top{background:var(--lilac)}
-header{max-width:1200px;margin:auto;padding:22px 5%;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.logo{font:700 34px/1 Fredoka,Arial,sans-serif;letter-spacing:-2px;white-space:nowrap;text-decoration:none}
+/* Conteudo so para leitor de tela. */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap}
+
+:where(input,select,textarea,button,a,[tabindex]):focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;
+}
+
+/* ----------------------------------------------------- cabecalho e marca */
+
+/* No euconvido a barra e branca com sombra sobre fundo cinza-100. */
+.top{background:var(--surface);box-shadow:var(--sh)}
+header{
+  max-width:80rem;margin:auto;padding:1rem 1rem;
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  flex-wrap:wrap;
+}
+.logo{
+  font:600 1.375rem/1 Figtree,sans-serif;letter-spacing:-.02em;
+  text-decoration:none;color:var(--ink);display:inline-flex;align-items:baseline;gap:.1em;
+}
 .logo-o{position:relative;display:inline-block}
-.logo .logo-o b{position:absolute;display:block;width:.235em;height:.235em;top:.055em;right:-.045em;border-radius:50%;background:var(--lime);box-shadow:0 0 0 .055em var(--lilac)}
-.logo small{font:800 11px/1 Manrope,sans-serif;letter-spacing:.16em;text-transform:uppercase;margin-left:10px;vertical-align:middle;opacity:.75}
-header nav{display:flex;gap:10px;align-items:center;font-size:14px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:99px;background:var(--ink);color:#fff;padding:11px 20px;font-weight:800;cursor:pointer;text-decoration:none;transition:transform .15s,opacity .15s}
-.btn:hover{transform:translateY(-1px)}
-.btn:disabled{opacity:.55;cursor:wait;transform:none}
-.btn.lime{background:var(--lime);color:var(--ink)}
-.who{font-size:.82rem;font-weight:700;padding:4px 10px;border-radius:99px;border:1px solid currentColor;opacity:.75;white-space:nowrap}
-.who.admin{color:var(--lime,#9ad63a);opacity:1}
-.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px currentColor}
-.btn.small{padding:7px 14px;font-size:13px}
-.linkbtn{background:none;border:0;padding:0;font-weight:700;text-decoration:underline;cursor:pointer}
-.hero{max-width:1200px;margin:auto;padding:10px 5% 34px}
-.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:800}
-.hero h1{font:600 clamp(34px,5vw,56px)/1.02 Fredoka,Arial,sans-serif;letter-spacing:-.035em;margin-top:8px}
-.hero p{margin-top:8px;max-width:640px}
+.logo .logo-o b{
+  position:absolute;inset:auto 0 .18em 0;margin:auto;width:.3em;height:.3em;
+  background:var(--accent);border-radius:var(--r-full);left:0;right:0;
+}
+.logo small{
+  margin-left:.5rem;font:500 .75rem/1 Figtree,sans-serif;
+  text-transform:uppercase;letter-spacing:.06em;color:var(--mute);
+}
+header nav{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
 
-main{max-width:1200px;margin:auto;padding:28px 5% 70px}
-#feedback{min-height:1.4em;margin-bottom:14px;font-weight:700;color:var(--ink-2)}
-#feedback.error{color:var(--bad)}
+/* Faixa de titulo, equivalente ao x-slot name="header" do Breeze. */
+.hero{max-width:80rem;margin:auto;padding:1.25rem 1rem 1.5rem}
+.eyebrow{
+  display:inline-block;margin-bottom:.35rem;
+  font:500 .75rem/1 Figtree,sans-serif;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--mute);
+}
+.hero h1{font-size:1.25rem;font-weight:600;color:var(--ink)}
+.hero p{margin-top:.35rem;font-size:.875rem;color:var(--ink-2)}
 
-/* autenticação */
-.auth{max-width:440px;margin:10px auto 0;background:var(--white);border-radius:28px;padding:32px;box-shadow:0 14px 0 #2420330d}
-.auth h2{font:600 30px/1.1 Fredoka,sans-serif;letter-spacing:-.02em;margin-bottom:6px}
-.auth p{color:var(--ink-2);margin-bottom:18px}
-form.stack{display:grid;gap:12px}
-label{font-size:13px;font-weight:800;display:grid;gap:6px}
-input,select{width:100%;border:1.5px solid var(--line);background:var(--white);border-radius:14px;padding:12px 14px}
-input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
-.auth .row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;font-size:14px}
+main{max-width:80rem;margin:auto;padding:1.5rem 1rem 4rem}
+footer{
+  max-width:80rem;margin:auto;padding:1.5rem 1rem 2.5rem;
+  display:flex;justify-content:space-between;gap:.75rem;flex-wrap:wrap;
+  font-size:.75rem;color:var(--mute);
+}
+footer a{color:var(--ink-2);text-decoration:underline}
+footer a:hover{text-decoration:none}
 
-/* barra de controles */
-.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:22px}
-.toolbar .left,.toolbar .right{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.seg{display:inline-flex;background:var(--white);border-radius:99px;padding:4px;box-shadow:inset 0 0 0 1.5px var(--line)}
-.seg button{border:0;background:none;border-radius:99px;padding:7px 14px;font-weight:800;font-size:13px;cursor:pointer;color:var(--ink-2)}
-.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
-.site-select{min-width:240px;max-width:100%;width:auto;border-radius:99px;padding:9px 16px;font-weight:700}
+/* --------------------------------------------------------------- botoes */
 
-/* cartões */
-.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-.card{background:var(--white);border-radius:var(--r);padding:22px;box-shadow:0 0 0 1px var(--line)}
-.card h3{font-size:15px;font-weight:800;margin-bottom:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px}
-.card h3 small{font-weight:600;color:var(--mute);font-size:12px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  border:1px solid transparent;border-radius:var(--r-lg);
+  background:var(--accent);color:#fff;
+  padding:.625rem 1rem;font:600 .875rem/1.25 Figtree,sans-serif;
+  text-decoration:none;cursor:pointer;box-shadow:var(--sh-sm);
+  transition:background .15s,box-shadow .15s,color .15s;
+}
+.btn:hover{background:var(--v700)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+/* .lime era o destaque da identidade antiga; aqui e o primario. */
+.btn.lime{background:var(--accent);color:#fff}
+.btn.lime:hover{background:var(--v700)}
+.btn.ghost{
+  background:var(--surface);color:var(--g700);
+  border-color:var(--line-strong);box-shadow:var(--sh-sm);
+}
+.btn.ghost:hover{background:var(--g50)}
+.btn.small{padding:.375rem .75rem;font-size:.8125rem}
+.linkbtn{
+  border:0;background:none;padding:0;cursor:pointer;
+  font:400 .875rem/1.4 Figtree,sans-serif;color:var(--ink-2);
+  text-decoration:underline;
+}
+.linkbtn:hover{text-decoration:none}
 
-.plan{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(4,minmax(0,1fr));gap:18px;align-items:center;background:var(--ink);color:#fff;box-shadow:none}
-.plan .name{font:600 30px/1 Fredoka,sans-serif;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.plan .name small{font:800 11px/1 Manrope,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--lilac);display:block;width:100%;margin-bottom:6px}
-.plan dl{margin:0;min-width:0}.plan dt{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--lilac);font-weight:800}
-.plan dd{margin:4px 0 0;font-weight:700;overflow-wrap:anywhere}
-.plan a{color:var(--lime)}
-.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font:800 12px/1.6 Manrope,sans-serif;letter-spacing:0;text-transform:none}
-.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-.pill.active{background:#E3F4EA;color:var(--good)}
-.pill.pending{background:#FFF4D6;color:var(--warn)}
-.pill.suspended,.pill.canceled{background:#FBE4E2;color:var(--bad)}
+@media (prefers-color-scheme:dark){
+  .btn.ghost{color:var(--g200);border-color:var(--g600)}
+  .btn.ghost:hover{background:var(--g700)}
+}
 
-/* auto-fit em vez de 4 colunas fixas: com 4 KPIs o resultado e o mesmo
-   no desktop, mas 6 (visao geral do admin) deixariam 2 orfaos. */
-.kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
-.kpi .label{font-size:13px;font-weight:800;color:var(--ink-2)}
-.kpi .value{font:600 40px/1.1 Fredoka,sans-serif;letter-spacing:-.02em;margin-top:6px}
-.kpi .delta{font-size:12px;font-weight:700;color:var(--mute);margin-top:4px}
+/* Selo de papel do usuario. */
+.who{
+  font:500 .75rem/1.4 Figtree,sans-serif;padding:.25rem .75rem;
+  border-radius:var(--r-full);background:var(--g100);color:var(--g700);
+  white-space:nowrap;
+}
+/* A equipe aparece como "area restrita" -- vermelho, igual ao euconvido. */
+.who.admin{background:var(--red100);color:var(--red800)}
+@media (prefers-color-scheme:dark){
+  .who{background:var(--g700);color:var(--g300)}
+  .who.admin{background:#7f1d1d;color:#fecaca}
+}
+
+/* ------------------------------------------------------------- formulario */
+
+label{display:grid;gap:.375rem;font:500 .875rem/1.4 Figtree,sans-serif;color:var(--g700)}
+label span{font-weight:400;color:var(--mute);font-size:.8125rem}
+input,select,textarea{
+  width:100%;font:400 .875rem/1.5 Figtree,sans-serif;
+  padding:.5rem .75rem;color:var(--ink);background:var(--surface);
+  border:1px solid var(--line-strong);border-radius:var(--r-md);
+  box-shadow:var(--sh-sm);
+}
+textarea{resize:vertical}
+form.stack{display:grid;gap:.875rem}
+.row{display:flex;justify-content:space-between;gap:.75rem;flex-wrap:wrap;
+  margin-top:.875rem;font-size:.875rem}
+@media (prefers-color-scheme:dark){
+  label{color:var(--g300)}
+  input,select,textarea{background:var(--g900);border-color:var(--g700)}
+}
+
+/* Caixa de autenticacao: card do Breeze, centrado. */
+.auth{
+  max-width:28rem;margin:1rem auto 0;background:var(--surface);
+  border-radius:var(--r-lg);padding:1.5rem;box-shadow:var(--sh);
+}
+.auth h2{font-size:1.125rem;font-weight:600;margin-bottom:.25rem}
+.auth p{color:var(--ink-2);font-size:.875rem;margin-bottom:1.25rem}
+
+#feedback{
+  font-size:.875rem;color:var(--ink-2);min-height:1.25rem;margin-bottom:1rem;
+}
+#feedback.error{color:var(--bad);font-weight:500}
+
+/* ------------------------------------------------------- barra de controle */
+
+.toolbar{
+  display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;
+  justify-content:space-between;margin-bottom:1.25rem;
+}
+.toolbar .left,.toolbar .right{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+
+/* Controle segmentado, para 2 a 3 opcoes. */
+.seg{
+  display:inline-flex;background:var(--g100);border-radius:var(--r-full);padding:.1875rem;
+}
+.seg button{
+  border:0;background:none;border-radius:var(--r-full);
+  padding:.375rem .75rem;font:500 .8125rem/1.25 Figtree,sans-serif;
+  cursor:pointer;color:var(--g600);transition:background .15s,color .15s;
+}
+.seg button[aria-pressed="true"]{background:var(--g800);color:#fff}
+
+/*
+ * Abas de area (.tabs). O .seg e capsula unica e so serve a poucas opcoes;
+ * com 11 itens quebrando em varias linhas o raio de 99px corta os botoes
+ * das pontas. Chips individuais resolvem -- e e exatamente o padrao do
+ * euconvido: rounded-full px-3 py-1 text-sm, ativo gray-800.
+ */
+.tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin:0 0 1.25rem;padding:0;list-style:none}
+.tabs button{
+  border:0;border-radius:var(--r-full);
+  background:var(--g100);color:var(--g700);
+  padding:.25rem .75rem;font:400 .875rem/1.5 Figtree,sans-serif;
+  cursor:pointer;white-space:nowrap;transition:background .15s,color .15s;
+}
+.tabs button:hover{background:var(--g200)}
+.tabs button[aria-selected="true"]{background:var(--g800);color:#fff}
+@media (prefers-color-scheme:dark){
+  .seg{background:var(--g700)}
+  .seg button{color:var(--g300)}
+  .seg button[aria-pressed="true"]{background:var(--g200);color:var(--g900)}
+  .tabs button{background:var(--g700);color:var(--g300)}
+  .tabs button:hover{background:var(--g600)}
+  .tabs button[aria-selected="true"]{background:var(--g200);color:var(--g900)}
+}
+
+.site-select{min-width:15rem;max-width:100%;width:auto;font-weight:500}
+.field{width:auto;min-width:0;font-weight:500}
+.field[type="date"]{max-width:10.5rem}
+
+/* ---------------------------------------------------------------- cartoes */
+
+.grid{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
+.card{
+  background:var(--surface);border-radius:var(--r-lg);padding:1.25rem;
+  box-shadow:var(--sh);
+}
+.card h3{
+  font:500 .75rem/1.4 Figtree,sans-serif;text-transform:uppercase;
+  letter-spacing:.05em;color:var(--mute);margin-bottom:.875rem;
+  display:flex;flex-wrap:wrap;justify-content:space-between;
+  align-items:baseline;gap:.5rem;
+}
+.card h3 small{text-transform:none;letter-spacing:0;font-weight:400;font-size:.75rem}
+
+/* Cartao de numero. */
+.kpis{grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))}
+.kpi .label{
+  font:500 .75rem/1.4 Figtree,sans-serif;text-transform:uppercase;
+  letter-spacing:.05em;color:var(--mute);
+}
+.kpi .value{
+  font:600 1.875rem/1.15 Figtree,sans-serif;letter-spacing:-.02em;
+  margin-top:.375rem;color:var(--ink);
+}
+.kpi .delta{font-size:.75rem;font-weight:600;margin-top:.25rem}
 .kpi .delta .up{color:var(--good)}
 .kpi .delta .down{color:var(--bad)}
-.kpi .hint{font-size:12px;color:var(--mute);margin-top:2px}
+.kpi .hint{font-size:.75rem;color:var(--mute);margin-top:.25rem}
 
-/* gráfico de linha */
+/* Faixa de dados do plano: escura, como o cartao de destaque do Breeze. */
+.plan{
+  display:grid;grid-template-columns:minmax(0,1.2fr) repeat(4,minmax(0,1fr));
+  gap:1.25rem;align-items:center;background:var(--g800);color:var(--g100);
+  box-shadow:var(--sh);
+}
+.plan .name{font-size:1.125rem;font-weight:600}
+.plan .name small{display:block;font:500 .75rem/1.4 Figtree,sans-serif;
+  text-transform:uppercase;letter-spacing:.05em;color:var(--g400);margin-bottom:.25rem}
+.plan dl{margin:0;min-width:0}
+.plan dt{font:500 .6875rem/1.4 Figtree,sans-serif;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--g400)}
+.plan dd{margin:.25rem 0 0;font-weight:500;font-size:.875rem;overflow-wrap:anywhere}
+.plan a{color:#fff;text-decoration:underline}
+
+/* Etiqueta de situacao: rounded-full px-3 py-1 text-xs font-medium. */
+.pill{
+  display:inline-flex;align-items:center;gap:.375rem;
+  border-radius:var(--r-full);padding:.25rem .75rem;
+  font:500 .75rem/1.4 Figtree,sans-serif;
+  background:var(--g100);color:var(--g700);
+}
+.pill.active,.pill.sucesso{background:var(--green100);color:var(--green800)}
+.pill.pending{background:var(--yel100);color:var(--yel800)}
+.pill.suspended,.pill.canceled,
+.pill.senha_incorreta,.pill.inexistente,.pill.nao_confirmado{
+  background:var(--red100);color:var(--red800);
+}
+@media (prefers-color-scheme:dark){
+  .pill{background:var(--g700);color:var(--g300)}
+  .pill.active,.pill.sucesso{background:#14532d;color:#86efac}
+  .pill.pending{background:#713f12;color:#fde047}
+  .pill.suspended,.pill.canceled,
+  .pill.senha_incorreta,.pill.inexistente,.pill.nao_confirmado{background:#7f1d1d;color:#fca5a5}
+}
+
+/* ---------------------------------------------------------------- grafico */
+
 .chart-wrap{position:relative}
-.chart-wrap svg{display:block;width:100%;height:260px;overflow:visible}
+.chart-wrap svg{display:block;width:100%;height:16rem;overflow:visible}
 .chart-wrap .grid-line{stroke:var(--line);stroke-width:1}
-.chart-wrap .axis-text{fill:var(--mute);font:600 11px Manrope,sans-serif}
-.chart-wrap .area{fill:var(--violet);opacity:.12}
-.chart-wrap .line{fill:none;stroke:var(--violet);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.chart-wrap .cross{stroke:var(--ink);stroke-width:1;stroke-dasharray:3 3}
-.chart-wrap .dot{fill:var(--violet);stroke:var(--white);stroke-width:2}
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;border-radius:12px;padding:8px 12px;font-size:12px;line-height:1.4;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-12px;box-shadow:0 6px 18px #24203333}
-.tip b{display:block;font-size:14px}
-details.table{margin-top:12px;font-size:13px}
-details.table summary{cursor:pointer;font-weight:700;color:var(--ink-2)}
-details.table .scroll{max-height:240px;overflow:auto;margin-top:8px}
+.chart-wrap .axis-text{fill:var(--mute);font:500 11px/1 Figtree,sans-serif}
+.chart-wrap .area{fill:var(--accent);opacity:.12}
+.chart-wrap .line{fill:none;stroke:var(--accent);stroke-width:2.5;
+  stroke-linejoin:round;stroke-linecap:round}
+.chart-wrap .cross{stroke:var(--line-strong);stroke-width:1;stroke-dasharray:3 3}
+.chart-wrap .dot{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+.chart-eixo{display:flex;justify-content:space-between;font:500 .6875rem/1 Figtree,sans-serif;
+  color:var(--mute);margin-top:.5rem}
+.tip{
+  position:absolute;pointer-events:none;background:var(--g900);color:#fff;
+  border-radius:var(--r-md);padding:.375rem .625rem;font-size:.75rem;line-height:1.4;
+  white-space:nowrap;transform:translate(-50%,-100%);margin-top:-.5rem;
+  box-shadow:var(--sh-md);
+}
+.tip b{font-weight:600}
 
-/* barras */
-.lists{grid-template-columns:repeat(2,minmax(0,1fr))}
-.bars{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.bars li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:14px}
-.bars .lab{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bars .val{font-weight:800;font-variant-numeric:tabular-nums}
-.bars .val small{font-weight:600;color:var(--mute);margin-left:6px}
-.bars .track{grid-column:1/-1;height:8px;border-radius:99px;background:var(--lilac-soft);overflow:hidden}
-.bars .fill{display:block;height:100%;border-radius:4px;background:var(--violet)}
-.empty-note{color:var(--mute);font-size:14px}
+/* ------------------------------------------------------------------ listas */
 
-/* tabelas */
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:800}
+.lists{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
+.bars{list-style:none;margin:0;padding:0;display:grid;gap:.75rem}
+.bars li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25rem .75rem;
+  font-size:.875rem}
+.bars .lab{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bars .val{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.bars .val small{display:block;font-weight:400;color:var(--mute);font-size:.6875rem}
+.bars .track{grid-column:1/-1;height:.375rem;border-radius:var(--r-full);
+  background:var(--g200);overflow:hidden}
+.bars .fill{display:block;height:100%;border-radius:var(--r-full);background:var(--accent)}
+.empty-note{color:var(--mute);font-size:.875rem}
+@media (prefers-color-scheme:dark){.bars .track{background:var(--g700)}}
+
+/* ----------------------------------------------------------------- tabelas */
+
+table{width:100%;border-collapse:collapse;font-size:.875rem}
+th,td{text-align:left;padding:.625rem .75rem;border-bottom:1px solid var(--line);
+  white-space:nowrap}
+th{font:500 .6875rem/1.4 Figtree,sans-serif;text-transform:uppercase;
+  letter-spacing:.05em;color:var(--mute);background:var(--surface-2)}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+/* Nome de cliente, site e URL podem quebrar; o nowrap serve a numero e data. */
+td.wrap,th.wrap{white-space:normal;min-width:11rem}
+td.wrap small{overflow-wrap:anywhere}
 tbody tr.clickable{cursor:pointer}
-tbody tr.clickable:hover{background:var(--lilac-soft)}
-.table-scroll{overflow-x:auto}
+tbody tr.clickable:hover{background:var(--surface-2)}
+tbody tr:last-child td{border-bottom:0}
 
-/* código de instalação */
-pre.code{background:var(--ink);color:var(--lime);border-radius:14px;padding:14px;overflow-x:auto;font:600 12.5px/1.5 ui-monospace,Consolas,monospace;margin:0 0 12px;white-space:pre-wrap;word-break:break-all}
+/* Rolagem horizontal com limite visivel: sem borda, parece vazamento. */
+.table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-lg)}
+.table-scroll table{margin:0}
+details.table{margin-top:.75rem;font-size:.8125rem}
+details.table summary{cursor:pointer;font-weight:500;color:var(--ink-2)}
+details.table .scroll{max-height:18rem;overflow:auto;margin-top:.5rem}
 
-.empty-state{text-align:center;max-width:560px;margin:30px auto;background:var(--white);border-radius:28px;padding:36px}
-.empty-state h2{font:600 28px/1.1 Fredoka,sans-serif;margin-bottom:10px}
-.empty-state p{color:var(--ink-2)}
+pre.code{
+  background:var(--g900);color:var(--g100);border-radius:var(--r-md);
+  padding:.75rem;overflow-x:auto;margin:0 0 .75rem;
+  font:500 .75rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;
+  white-space:pre-wrap;word-break:break-all;
+}
 
-footer{max-width:1200px;margin:auto;padding:26px 5% 40px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
-footer a{text-decoration:none}
-footer a:hover{text-decoration:underline}
+/* --------------------------------------------------------- estado vazio */
+
+.empty-state{
+  text-align:center;max-width:34rem;margin:1.5rem auto;background:var(--surface);
+  border-radius:var(--r-lg);padding:2rem;box-shadow:var(--sh);
+}
+.empty-state h2{font-size:1.125rem;margin-bottom:.5rem}
+.empty-state p{color:var(--ink-2);font-size:.875rem}
 
 .skeleton .value,.skeleton .bars{opacity:.35}
 
+/* ------------------------------------------------------------ responsivo */
 
-/* --------------------------------------------------------------------
-   Abas de area (.tabs)
-
-   O .seg acima e um CONTROLE SEGMENTADO: capsula unica, border-radius
-   99px, feito para 2 a 3 opcoes em uma linha so. Com 11 itens ele quebra
-   em varias linhas e o raio de 99px passa a cortar os botoes das pontas
-   -- a borda arredondada "escapa" do enquadramento.
-
-   Para muitos itens o componente certo e um conjunto de chips, cada um
-   com o proprio raio. Quebra de linha fica natural, e em tela estreita
-   rola na horizontal em vez de empilhar em tres fileiras.
-   -------------------------------------------------------------------- */
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0;padding:0;list-style:none}
-.tabs button{
-  border:0;background:var(--white);color:var(--ink-2);
-  box-shadow:inset 0 0 0 1.5px var(--line);
-  border-radius:99px;padding:8px 15px;
-  font:800 13px/1 Manrope,sans-serif;cursor:pointer;white-space:nowrap;
-  transition:background .15s,color .15s,box-shadow .15s;
-}
-.tabs button:hover{box-shadow:inset 0 0 0 1.5px var(--lilac);color:var(--ink)}
-.tabs button[aria-selected="true"]{
-  background:var(--ink);color:#fff;box-shadow:none;
-}
-
-/* Campo compacto, para data e numero. O .site-select tem min-width:240px
-   (certo para o seletor de site), e dois campos de data a 240px estouram
-   a toolbar. */
-.field{width:auto;min-width:0;border-radius:99px;padding:9px 14px;
-  font-weight:700;font-size:14px}
-.field[type="date"]{max-width:10.5rem}
-
-/* Area de tabela larga dentro de um card: o conteudo e mais largo que o
-   card e precisa de limite visivel, senao a rolagem parece vazamento. */
-.table-scroll{border-radius:14px;box-shadow:inset 0 0 0 1px var(--line)}
-.table-scroll table{margin:0}
-.table-scroll th:first-child,.table-scroll td:first-child{padding-left:14px}
-.table-scroll th:last-child,.table-scroll td:last-child{padding-right:14px}
-.table-scroll tr:last-child td{border-bottom:0}
-
-/* Celulas de texto longo (nome de cliente, site, URL) podem quebrar.
-   O nowrap global e bom para numeros e datas, nao para nomes. */
-td.wrap,th.wrap{white-space:normal;min-width:11rem}
-td.wrap small{overflow-wrap:anywhere}
-
-@media (max-width:980px){
+@media (max-width:62rem){
   .plan{grid-template-columns:repeat(2,minmax(0,1fr))}
   .plan .name{grid-column:1/-1}
 }
-@media (max-width:700px){
-  /* Em tela estreita 11 chips empilhariam em muitas fileiras e empurrariam
-     o conteudo para baixo da dobra; rolar na horizontal preserva o contexto. */
-  .tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;
-        scrollbar-width:thin;-webkit-overflow-scrolling:touch}
-  header{padding:18px 5%}
-  .logo{font-size:30px}
+@media (max-width:44rem){
+  header{padding:.875rem 1rem}
+  .logo{font-size:1.25rem}
   .logo small{display:none}
   .lists{grid-template-columns:1fr}
-  .kpi .value{font-size:32px}
+  .kpi .value{font-size:1.5rem}
   .toolbar .left,.toolbar .right{width:100%}
-  .site-select{width:100%}
-  .chart-wrap svg{height:220px}
-  .card{padding:18px}
+  .site-select{width:100%;min-width:0}
+  .chart-wrap svg{height:13rem}
+  .card{padding:1rem}
+  /* 11 chips empilhariam em muitas fileiras e empurrariam o conteudo para
+     fora da dobra; rolar na horizontal preserva o contexto. */
+  .tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.25rem;
+    scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
