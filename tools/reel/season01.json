@@ -1,0 +1,220 @@
+{
+  "title": "Temporada 01",
+  "common": {
+    "format": "9:16, 1080x1920, ~20 s, mudo (sem faixa de áudio)",
+    "rules": [
+      "Sua fisionomia em todas as personagens (referências enviadas, sem alterar o rosto)",
+      "Nenhum som ou música",
+      "Humor só por expressões, pausas e zooms",
+      "Mensagens realistas em português (overlay em pós)",
+      "Sem mascote",
+      "Identidade minimalista: #C4B5FD, #F9F86D, #242033; Fredoka + Manrope",
+      "Logo original aplicado na edição, nunca gerado por IA",
+      "Demonstração funcional da solução (ver pendência em README_SEASON)"
+    ],
+    "structure": "0-10 s caos com mensagens e olhares para a câmera + zoom; 10-13 s cartão problema; 13-16 s cartão solução; 16-20 s cartão final com logo",
+    "publishing": "Colab @minidot.me + @alannedias.designer; bastidores no perfil pessoal"
+  },
+  "episodes": [
+    {
+      "slug": "01-manicure",
+      "profissao": "Manicure",
+      "solucao": "Solicitação de agendamento",
+      "cena": "Salão minimalista, você esmalta as unhas de uma cliente",
+      "mensagens": [
+        "Amiga, tem horário amanhã?",
+        "Quanto é a manutenção?",
+        "Você faz alongamento?",
+        "Me manda sua localização?",
+        "Ainda tem vaga no sábado?",
+        "???"
+      ],
+      "cartoes": {
+        "problema": "Você é manicure. Não uma central de atendimento.",
+        "solucao": "Solicitação de agendamento",
+        "final": "logo + Your own spot online. + minidot.me"
+      },
+      "figurino": "minimalista, preto"
+    },
+    {
+      "slug": "02-confeiteira",
+      "profissao": "Confeiteira",
+      "solucao": "Catálogo de doces",
+      "cena": "Cozinha clara, você decora bolo enquanto uma cliente espera",
+      "mensagens": [
+        "Oi! Tem bolo de pote de maracujá?",
+        "Qual o valor do kit festa?",
+        "Faz sem lactose?",
+        "Tem foto do bolo de 2 andares?",
+        "Entrega no sábado?",
+        "Viu minha mensagem?"
+      ],
+      "cartoes": {
+        "problema": "A definir (revisar copy)",
+        "solucao": "Catálogo de doces",
+        "final": "logo + Your own spot online. + minidot.me"
+      },
+      "figurino": "a definir conforme a profissão"
+    },
+    {
+      "slug": "03-lojista",
+      "profissao": "Lojista",
+      "solucao": "Vitrine interativa",
+      "cena": "Loja pequena, você arruma a vitrine com uma cliente provando peça",
+      "mensagens": [
+        "Esse vestido ainda tem no M?",
+        "Manda foto de novo?",
+        "Qual o preço do conjunto bege?",
+        "Aceita pix?",
+        "Tem outras cores?",
+        "Alô??"
+      ],
+      "cartoes": {
+        "problema": "A definir (revisar copy)",
+        "solucao": "Vitrine interativa",
+        "final": "logo + Your own spot online. + minidot.me"
+      },
+      "figurino": "a definir conforme a profissão"
+    },
+    {
+      "slug": "04-lash-designer",
+      "profissao": "Lash designer",
+      "solucao": "Serviços e horários",
+      "cena": "Maca de cílios, você aplica fios em uma cliente deitada",
+      "mensagens": [
+        "Quanto é o volume russo?",
+        "Tem horário hoje à tarde?",
+        "Quanto tempo dura a aplicação?",
+        "Precisa de manutenção quando?",
+        "Faz lifting também?",
+        "Oi??"
+      ],
+      "cartoes": {
+        "problema": "A definir (revisar copy)",
+        "solucao": "Serviços e horários",
+        "final": "logo + Your own spot online. + minidot.me"
+      },
+      "figurino": "a definir conforme a profissão"
+    },
+    {
+      "slug": "05-psicóloga",
+      "profissao": "Psicóloga",
+      "solucao": "Informações e contato",
+      "cena": "Consultório sereno, você escuta uma paciente na poltrona",
+      "mensagens": [
+        "Boa noite, atende online?",
+        "Qual o valor da sessão?",
+        "Tem horário na segunda?",
+        "Aceita convênio?",
+        "Qual seu endereço?",
+        "Desculpa insistir, posso agendar?"
+      ],
+      "cartoes": {
+        "problema": "A definir (revisar copy)",
+        "solucao": "Informações e contato",
+        "final": "logo + Your own spot online. + minidot.me"
+      },
+      "figurino": "a definir conforme a profissão"
+    },
+    {
+      "slug": "06-fotógrafa",
+      "profissao": "Fotógrafa",
+      "solucao": "Portfólio e orçamentos",
+      "cena": "Estúdio simples, você ajusta a câmera para um cliente posando",
+      "mensagens": [
+        "Quanto custa ensaio de família?",
+        "Tem portfólio pra ver?",
+        "Faz book gestante?",
+        "Qual prazo de entrega das fotos?",
+        "Tem data em dezembro?",
+        "Mandei orçamento ontem, viu?"
+      ],
+      "cartoes": {
+        "problema": "A definir (revisar copy)",
+        "solucao": "Portfólio e orçamentos",
+        "final": "logo + Your own spot online. + minidot.me"
+      },
+      "figurino": "a definir conforme a profissão"
+    },
+    {
+      "slug": "07-personal-trainer",
+      "profissao": "Personal trainer",
+      "solucao": "Apresentação dos planos",
+      "cena": "Academia vazia, você corrige a postura de um aluno",
+      "mensagens": [
+        "Oi, quais planos você tem?",
+        "Quanto é 3x na semana?",
+        "Atende em casa?",
+        "Tem horário às 6h?",
+        "Faz treino online?",
+        "Responde aí 😅"
+      ],
+      "cartoes": {
+        "problema": "A definir (revisar copy)",
+        "solucao": "Apresentação dos planos",
+        "final": "logo + Your own spot online. + minidot.me"
+      },
+      "figurino": "a definir conforme a profissão"
+    },
+    {
+      "slug": "08-tatuadora",
+      "profissao": "Tatuadora",
+      "solucao": "Portfólio e briefing",
+      "cena": "Estúdio de tatuagem, você desenha o stencil em um cliente",
+      "mensagens": [
+        "Quanto é uma tattoo pequena?",
+        "Posso mandar a referência?",
+        "Tem horário esse mês?",
+        "Faz fine line?",
+        "Qual cuidado pós?",
+        "Oii, e aí?"
+      ],
+      "cartoes": {
+        "problema": "A definir (revisar copy)",
+        "solucao": "Portfólio e briefing",
+        "final": "logo + Your own spot online. + minidot.me"
+      },
+      "figurino": "a definir conforme a profissão"
+    },
+    {
+      "slug": "09-corretora",
+      "profissao": "Corretora",
+      "solucao": "Catálogo de imóveis",
+      "cena": "Sala de apartamento vazio, você mostra o imóvel a um casal",
+      "mensagens": [
+        "Ainda tem o apê de 2 quartos?",
+        "Qual o valor do condomínio?",
+        "Aceita financiamento?",
+        "Manda mais fotos?",
+        "Dá pra visitar amanhã?",
+        "Oi, tem novidade?"
+      ],
+      "cartoes": {
+        "problema": "A definir (revisar copy)",
+        "solucao": "Catálogo de imóveis",
+        "final": "logo + Your own spot online. + minidot.me"
+      },
+      "figurino": "a definir conforme a profissão"
+    },
+    {
+      "slug": "10-loja-de-locação",
+      "profissao": "Loja de locação",
+      "solucao": "Consulta de peças",
+      "cena": "Ateliê de vestidos, você ajusta uma peça em uma cliente no espelho",
+      "mensagens": [
+        "Tem vestido longo azul pra sábado?",
+        "Qual o valor da locação?",
+        "Tem no tamanho 42?",
+        "Posso provar antes?",
+        "Quanto tempo posso ficar?",
+        "Vocês ainda têm?"
+      ],
+      "cartoes": {
+        "problema": "A definir (revisar copy)",
+        "solucao": "Consulta de peças",
+        "final": "logo + Your own spot online. + minidot.me"
+      },
+      "figurino": "a definir conforme a profissão"
+    }
+  ]
+}
