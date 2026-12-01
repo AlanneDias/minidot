@@ -42,7 +42,7 @@ Programa piloto de indicações: três novos clientes pagantes, após validaçã
 
 ## Minidot Core
 
-Infraestrutura tecnológica em evolução, com banco **MySQL** e autenticação própria, hospedados em servidor da Minidot. O Friends é seu primeiro módulo funcional. O segundo é o **Painel de clientes** (`/painel/`): cada cliente acompanha visitantes, visualizações, cliques de contato, origem, dispositivo e os dados do plano do próprio site, com métricas próprias e sem coleta de dados pessoais (`assets/track.js`). A equipe Minidot tem uma visão geral de todos os clientes. Detalhes e implantação em [`docs/painel-mysql.md`](docs/painel-mysql.md). O painel administrativo do Friends e a integração de pagamentos estão previstos, mas ainda não disponíveis.
+Infraestrutura tecnológica em evolução, com banco **MySQL** e autenticação própria, hospedados em servidor da Minidot. O Friends é seu primeiro módulo funcional. O segundo é o **Painel de clientes** (`/painel/`): cada cliente acompanha visitantes, visualizações, cliques de contato, origem, dispositivo e os dados do plano do próprio site, com métricas próprias e sem coleta de dados pessoais (`assets/track.js`). A equipe Minidot tem uma visão geral de todos os clientes. Detalhes e implantação em [`docs/painel-mysql.md`](docs/painel-mysql.md). Para desenvolver, veja [`CLAUDE.md`](CLAUDE.md) e [`docs/desenvolvimento.md`](docs/desenvolvimento.md). O painel administrativo do Friends e a integração de pagamentos estão previstos, mas ainda não disponíveis.
 
 ## Identidade e assinatura digital
 
