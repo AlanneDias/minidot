@@ -1,0 +1,44 @@
+name: Deploy minidot.me
+
+# Publica no servidor da Minidot a cada push na branch publicada.
+# A branch publicada é a definida na variável do repositório DEPLOY_BRANCH
+# (padrão: feat/painel-mysql). Ao fazer merge na main, troque a variável
+# para "main" em Settings > Secrets and variables > Actions > Variables.
+on:
+  push:
+    branches: [main, feat/painel-mysql]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-minidot
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref_name == (vars.DEPLOY_BRANCH || 'feat/painel-mysql')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Preparar SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Publicar no servidor
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          REF: ${{ github.ref_name }}
+        run: |
+          ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -p "${DEPLOY_PORT:-22}" "$DEPLOY_USER@$DEPLOY_HOST" \
+            "sudo /usr/local/bin/minidot-deploy '$REF'"
