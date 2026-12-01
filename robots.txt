@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /painel/
+Disallow: /admin/
 Sitemap: https://minidot.me/sitemap.xml
 
 # AI search and discovery

@@ -1,0 +1,5 @@
+# Normaliza fim de linha: o servidor e Linux, os autores usam Windows.
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.svg text eol=lf

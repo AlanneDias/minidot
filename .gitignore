@@ -1,0 +1,7 @@
+# Configuracao de producao: contem a senha do banco.
+api/config.php
+
+# Ambiente local
+.env
+.env.*
+!.env.example
