@@ -5,3 +5,9 @@ api/config.php
 .env
 .env.*
 !.env.example
+
+# Producao de video (tools/reel): saida gerada e material privado
+tools/reel/out/
+
+# Fotos de referencia de rosto. O repositorio e PUBLICO -- nao versione.
+tools/reel/refs/
