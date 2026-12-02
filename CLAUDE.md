@@ -220,8 +220,7 @@ possível é cobrar de verdade pensando que é teste.
   o Friends.
 - **Três clientes cadastrados não coletam nada** (Bibilica, Renata Alves,
   Legacy): o `track.js` não está nos repositórios deles.
-- **`thiagoramos/index.html` usa `src="/assets/track.js"`** — caminho absoluto
-  que quebra se o site for para domínio próprio. Deve ser a URL completa.
+- ~~**`thiagoramos/index.html` usa `src="/assets/track.js"`**~~ — corrigido: agora usa a URL completa.
 - **SMTP desligado.** `minidot.me` não tem registro MX. Sem isso não há
   confirmação de e-mail nem autoatendimento de senha; contas nascem confirmadas
   e a troca de senha é feita por um admin.
