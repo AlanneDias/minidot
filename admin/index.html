@@ -150,6 +150,7 @@ const T={
     ['catalog','Planos'],
     ['support','Suporte'],
     ['backup','Backup'],
+    ['deploy','Publicar'],
   ],
   status:{pending:'Em implantação',active:'Ativo',suspended:'Suspenso',canceled:'Cancelado'},
   plan:{basic:'Basic',flow:'Flow',own:'Own'},
@@ -181,6 +182,7 @@ const T={
     'pagamentos.criou_cobranca':'Criou cobrança',
     'pagamentos.confirmou':'Pagamento confirmado',
     'pagamentos.cancelou':'Cancelou cobrança',
+    'deploy.pediu_publicacao':'Pediu publicação do site',
   },
   country:{BR:'Brasil',PT:'Portugal',US:'Estados Unidos',AR:'Argentina',ES:'Espanha',
            FR:'França',IT:'Itália',DE:'Alemanha',GB:'Reino Unido',CA:'Canadá',
@@ -991,6 +993,45 @@ render.backup=async()=>{
     document.body.appendChild(f);f.submit();f.remove();
     say('Download iniciado.');
   };
+};
+
+/* Publicar: o painel so registra o pedido; um processo de root no servidor
+   executa minidot-deploy main (infra/minidot-pedidos.sh). */
+render.deploy=async()=>{
+  const d=await api('/admin/deploy');
+  const u=d.ultimo, g=d.github;
+  const publicado=u&&u.ok?u.commit:null;
+  const atrasado=g&&publicado&&!g.commit.startsWith(publicado.slice(0,7));
+  $('title').textContent='Publicar';
+  $('subtitle').textContent='Coloca no ar a versão atual da branch '+d.ref+' do GitHub.';
+  $('view').innerHTML=`
+    <section class="card">
+      <h3>Situação</h3>
+      <div class="stat"><span>Última versão no GitHub</span>
+        <b>${g?esc(g.commit)+' \u00b7 '+esc(g.mensagem):'não foi possível consultar'}</b></div>
+      <div class="stat"><span>No ar</span>
+        <b>${publicado?esc(publicado)+' \u00b7 publicada em '+esc(dt(u.fim)):'—'}</b></div>
+      ${atrasado?'<p class="warnline">Há alterações no GitHub que ainda não estão no ar.</p>':''}
+      ${u&&!u.ok?'<p class="badline">A última publicação falhou ('+esc(dt(u.fim))+'). O site continua na versão anterior. Veja o registro abaixo.</p>':''}
+      ${!d.fila_ok?'<p class="badline">A publicação pela tela ainda não foi ativada no servidor (ver infra/README.md).</p>':''}
+      <div class="actions" style="margin-top:12px">
+        <button class="btn lime small" type="button" id="publicar"${d.pedido_pendente||!d.fila_ok?' disabled':''}>
+          ${d.pedido_pendente?'Publicação na fila…':'Publicar agora'}</button>
+        <button class="btn ghost small" type="button" id="recarregarDeploy">Atualizar situação</button>
+      </div>
+      <p class="hint">O servidor executa em até 1 minuto. Durante a publicação o site
+        continua no ar; se algo falhar, a versão anterior permanece.</p>
+    </section>
+    ${u?`<section class="card" style="margin-top:14px">
+      <h3>Registro da última publicação</h3>
+      <pre style="white-space:pre-wrap;font-size:12px;margin:0">${esc(u.saida)}</pre>
+    </section>`:''}`;
+  $('publicar').onclick=()=>run(async()=>{
+    if(!confirmar('Publicar agora a versão atual da branch '+d.ref+'?'))return;
+    const r=await api('/admin/deploy',{method:'POST'});
+    await render.deploy();say(r.message);
+  });
+  $('recarregarDeploy').onclick=()=>run(render.deploy);
 };
 
 render.payments=async()=>{

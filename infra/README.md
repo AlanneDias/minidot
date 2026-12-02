@@ -40,6 +40,34 @@ Descarta alterações locais não versionadas (anunciando no log), valida
 usuário do sistema — e faz smoke test HTTP no final, saindo com erro se o
 site não responder.
 
+## Publicar pela tela de admin
+
+A aba **Publicar** do `/admin/` grava `/var/lib/minidot/pedidos/deploy`; um
+cron de root executa `minidot-deploy main` em até 1 minuto e grava o
+resultado em `/var/lib/minidot/deploy-status.json`, que a tela mostra.
+Existe porque o deploy pelo GitHub Actions não alcança a `.155`.
+
+| Arquivo | Destino no servidor |
+|---|---|
+| `minidot-pedidos.sh` | `/usr/local/bin/minidot-pedidos` (755, dono root) |
+
+Instalação, uma vez, na `.155`:
+
+```bash
+cd /var/www/minidot && sudo minidot-deploy main
+sudo install -o root -g root -m 755 infra/minidot-pedidos.sh /usr/local/bin/minidot-pedidos
+sudo install -o root -g root -m 755 infra/minidot-deploy.sh  /usr/local/bin/minidot-deploy
+sudo install -d -o root -g root -m 755 /var/lib/minidot
+sudo install -d -o www-data -g www-data -m 755 /var/lib/minidot/pedidos
+echo '* * * * * root /usr/local/bin/minidot-pedidos >> /var/log/minidot-pedidos.log 2>&1' | \
+  sudo tee /etc/cron.d/minidot-pedidos
+```
+
+O script fica em `/usr/local/bin`, de dono root, e **não** é executado a
+partir do `/var/www`: aquela pasta é gravável pelo `www-data`, e rodar dali
+como root entregaria root a quem comprometesse o PHP. Ao mudar
+`minidot-pedidos.sh` no repositório, reinstale com o `install` acima.
+
 ## Deploy automático (GitHub Actions)
 
 O workflow `.github/workflows/deploy.yml` roda `sudo minidot-deploy <branch>`
