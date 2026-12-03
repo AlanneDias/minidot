@@ -19,6 +19,13 @@ declare(strict_types=1);
 
 const GEOIP_DB      = '/var/lib/geoip/dbip-city-lite.mmdb';
 const GEOIP_PEDIDO  = '/var/lib/minidot/pedidos/geoip-update';
+const DEPLOY_PEDIDO = '/var/lib/minidot/pedidos/deploy';
+// Escrito pelo processo de root (infra/minidot-pedidos.sh) ao fim de cada
+// publicacao; o PHP so le.
+const DEPLOY_STATUS = '/var/lib/minidot/deploy-status.json';
+// Publicar pela tela so troca para esta ref. Aceitar ref vinda do navegador
+// deixaria qualquer conta admin colocar no ar uma branch arbitraria.
+const DEPLOY_REF    = 'main';
 
 /** Despacha /admin/*. Encerra a requisicao. Nunca retorna. */
 function admin_dispatch(string $method, string $path): never
@@ -52,6 +59,9 @@ function admin_dispatch(string $method, string $path): never
 
         'GET /admin/reports'                => 'admin_reports_index',
         'GET /admin/reports/csv'            => 'admin_reports_csv',
+
+        'GET /admin/deploy'                 => 'admin_deploy_show',
+        'POST /admin/deploy'                => 'admin_deploy_request',
 
         'GET /admin/backup'                 => 'admin_backup_index',
         'POST /admin/backup/download'       => 'admin_backup_download',
@@ -818,6 +828,84 @@ function admin_traffic_update_base(): never
         'ok'      => true,
         'message' => 'pedido registrado; o processo de root executa em até 5 minutos',
     ]);
+}
+
+// ===================================================================
+// Publicacao
+// ===================================================================
+
+/*
+ * Publicar exige root (git no /var/www, chown, reload do nginx). Mesmo
+ * modelo da base GeoIP: o PHP grava um pedido e o cron de root executa
+ * /usr/local/bin/minidot-deploy. Existe porque o deploy automatico do
+ * GitHub Actions nao alcanca a .155 (ver CLAUDE.md) e, sem isto, publicar
+ * dependia de alguem com chave SSH.
+ */
+function admin_deploy_show(): never
+{
+    $ultimo = null;
+    if (is_file(DEPLOY_STATUS)) {
+        $ultimo = json_decode((string) file_get_contents(DEPLOY_STATUS), true) ?: null;
+    }
+
+    respond(200, [
+        'ref'             => DEPLOY_REF,
+        'pedido_pendente' => is_file(DEPLOY_PEDIDO),
+        'pedido_em'       => is_file(DEPLOY_PEDIDO)
+            ? gmdate('Y-m-d H:i:s', (int) filemtime(DEPLOY_PEDIDO)) : null,
+        'ultimo'          => $ultimo,
+        'github'          => deploy_github_head(),
+        'fila_ok'         => is_dir(dirname(DEPLOY_PEDIDO)) && is_writable(dirname(DEPLOY_PEDIDO)),
+    ]);
+}
+
+function admin_deploy_request(): never
+{
+    $dir = dirname(DEPLOY_PEDIDO);
+    if (!is_dir($dir) || !is_writable($dir)) {
+        fail(503, 'queue_unavailable',
+            'a fila de pedidos nao esta disponivel: crie ' . $dir . ' gravavel por www-data');
+    }
+    if (is_file(DEPLOY_PEDIDO)) {
+        fail(409, 'already_requested', 'ja existe uma publicacao na fila; aguarde terminar');
+    }
+    // O conteudo e ignorado pelo processo de root: a ref e fixa no script.
+    file_put_contents(DEPLOY_PEDIDO, (string) time());
+
+    audit('deploy.pediu_publicacao', DEPLOY_REF);
+    respond(202, [
+        'ok'      => true,
+        'message' => 'publicação solicitada; o servidor executa em até 1 minuto',
+    ]);
+}
+
+/*
+ * Ultimo commit da main no GitHub, para a tela mostrar se ha algo esperando
+ * publicacao. Falhar aqui nao pode derrubar a tela: devolve null.
+ */
+function deploy_github_head(): ?array
+{
+    $ch = curl_init('https://api.github.com/repos/AlanneDias/minidot/commits/' . DEPLOY_REF);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT        => 5,
+        CURLOPT_HTTPHEADER     => ['Accept: application/vnd.github+json', 'User-Agent: minidot-admin'],
+    ]);
+    $raw  = curl_exec($ch);
+    $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    if ($raw === false || $code !== 200) {
+        return null;
+    }
+    $c = json_decode((string) $raw, true);
+    if (!is_array($c) || empty($c['sha'])) {
+        return null;
+    }
+    return [
+        'commit'   => substr((string) $c['sha'], 0, 8),
+        'mensagem' => strtok((string) ($c['commit']['message'] ?? ''), "\n"),
+        'data'     => (string) ($c['commit']['committer']['date'] ?? ''),
+    ];
 }
 
 function admin_traffic_reset(): never

@@ -88,6 +88,10 @@ Na `.155`. O script busca do GitHub, corrige permissões, valida `nginx -t`,
 restaura `640` em `api/config.php` e faz smoke test HTTP. Código em
 `infra/minidot-deploy.sh`.
 
+**Pela tela:** aba **Publicar** do `/admin/` (publica `main`). O PHP só grava
+um pedido; o cron de root `infra/minidot-pedidos.sh` executa o
+`minidot-deploy`. Precisa ser instalado uma vez — ver `infra/README.md`.
+
 **Ele descarta alterações locais no servidor** (`reset --hard` + `clean -fd`),
 anunciando no log. Editar arquivo direto na `.155` é trabalho que desaparece
 no próximo deploy.
